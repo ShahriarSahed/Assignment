@@ -210,19 +210,19 @@ function ItemPage({ items, next, loading, error, loadMore }: ItemPageProps) {
     );
   }
 
-  if (loading || (next && !error)) {
-    return <main><p role="status">Looking up service details…</p></main>;
-  }
-
-  if (error && next) {
+  if (error) {
     return (
       <main>
         <h1>Could not load this service yet</h1>
         <p role="alert">{error}</p>
-        <button type="button" onClick={loadMore} disabled={loading}>Try again</button>
+        {next && <button type="button" onClick={loadMore} disabled={loading}>Try again</button>}
         <p><Link to="/">Back to services</Link></p>
       </main>
     );
+  }
+
+  if (loading || next) {
+    return <main><p role="status">Looking up service details…</p></main>;
   }
 
   return (
