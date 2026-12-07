@@ -38,4 +38,4 @@ No personal customer number was supplied. At the user's request, `src/config.js`
 
 ### 6. Tests performed
 
-Automated tests are included in `tests/`. Run `npm test` in Node.js. Live API and manual browser checks are still required; this environment could not reach the course API host.
+GitHub Actions completed successfully: all 14 automated tests passed, JavaScript syntax checks passed, the live API smoke check confirmed customer 4 and its items/pagination, and the runtime-code check found no `mode=` or `simulate=` parameters. Manual browser and E4 checker verification on the published `e4` tag still remain.
