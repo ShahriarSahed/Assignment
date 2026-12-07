@@ -31,6 +31,8 @@ jobs:
           for file in script.js src/*.js tests/*.js; do
             node --check "$file"
           done
+      - name: Check live course API endpoints for customer 4
+        run: node scripts/api-smoke.js
       - name: Ensure test simulation parameters are absent from runtime code
         shell: bash
         run: |
