@@ -7,6 +7,12 @@ afterEach(() => {
 });
 
 describe('apiUrl', () => {
+
+    it('uses the selected customer 4 when no override is given', () => {
+        const url = apiUrl('/items', { limit: 6 });
+        assert.equal(url.searchParams.get('customer'), '4');
+        assert.equal(url.searchParams.get('limit'), '6');
+    });
     it('adds customer and pagination parameters without losing special characters', () => {
         const url = apiUrl('/items', { limit: 6, cursor: 'next page' }, 7);
         assert.equal(url.pathname, '/briefer/api/v1/items');
