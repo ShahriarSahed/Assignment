@@ -56,12 +56,13 @@ function waitForRetry(seconds: number, signal: AbortSignal): Promise<void> {
       return;
     }
 
+    let timer: number | undefined;
     const onAbort = () => {
-      window.clearTimeout(timer);
+      if (timer !== undefined) window.clearTimeout(timer);
       reject(new DOMException('The request was cancelled.', 'AbortError'));
     };
 
-    const timer = window.setTimeout(() => {
+    timer = window.setTimeout(() => {
       signal.removeEventListener('abort', onAbort);
       resolve();
     }, seconds * 1000);
