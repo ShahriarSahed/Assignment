@@ -37,6 +37,7 @@ Open `http://localhost:8000`, or use VS Code Live Server. GitHub Pages serves th
 - The API's `next` cursor is passed back unchanged by the Show more button. The button is hidden when there is no next page.
 - E3 category filters and text search continue to work across all records loaded so far.
 - API text is inserted with `textContent`; missing values are omitted and failed images are removed.
+- Service cards display the API's `price_from`, `duration_h` and `includes` fields, including correct formatting for a zero price.
 - No simulation or mode parameters are added to production API requests.
 
 ## Tests
