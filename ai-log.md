@@ -28,3 +28,14 @@
 - **Privacy note:** The request draft is saved in the current browser on the current device. The page warns visitors not to save personal details on a shared device and provides a clear-draft button.
 - **Student review:** Read the JavaScript and HTML, confirm that the behaviour matches the workshop brief, and record any changes you personally make.
 - **Testing status:** E3 browser, keyboard, screen-reader and live-site checks are still pending. Do not mark E3 fully tested until you complete the checklist in the README and check the published site.
+
+
+## E4 – course API, loading states and pagination
+
+- **Tool used:** ChatGPT.
+- **Materials supplied:** Lecture 7, “Talking to a server: fetch, promises and the course API”, Lecture 8, “One file becomes many: modules, npm, Vite and testing”, and the `js-base-4.zip` starter project.
+- **AI assistance:** Helped replace the hard-coded Services cards with course API rendering; separated API, configuration, formatting and rendering helpers into ES modules; added customer details, loading/empty/error states, 429 retry handling, cursor pagination, and retained the E3 search and category filters. Added Node unit tests for URL building, HTTP error metadata, retry handling, category mapping and listing status text.
+- **Technical choices:** The site remains plain HTML, CSS and JavaScript for GitHub Pages. API content is rendered with `textContent`, optional values are omitted, and images are removed if loading fails. The contact form remains a local browser-side check and does not claim to send a request.
+- **Configuration:** The assigned customer number was not included in the repository or starter files supplied here. `src/config.js` intentionally leaves `CUSTOMER_ID` unset to avoid requesting another customer's data. Set the number from your own assignment brief before live API testing and publishing.
+- **Testing performed:** `npm test` passed all 11 assertions using Node.js 22.16.0. JavaScript syntax checks passed for `script.js`, `src/api.js` and `src/render.js`. Live API and manual browser checks remain to be completed after the correct customer number is entered.
+- **Student review:** Read the new API and rendering modules, verify the assigned customer number, run the E4 checker against the published page, and record actual browser and live-site test results here before submitting.
