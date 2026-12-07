@@ -6,34 +6,43 @@ const CATEGORY_LABELS = Object.freeze({
     other: 'Other services'
 });
 
-/** Map item categories/keywords to the E3 filter groups. */
+function categoryFromText(value) {
+    const text = typeof value === 'string' ? value.toLocaleLowerCase() : '';
+    if (!text) return null;
+    if (/tyre|tire/.test(text)) return 'tyres';
+    if (/brake|repair|fix|fault/.test(text)) return 'repairs';
+    if (/maintenance|service|servicing|inspection/.test(text)) return 'maintenance';
+    if (/\\bvan\\b|\\bfarm\\b|\\btractor\\b|\\bvehicles?\\b/.test(text)) return 'vehicles';
+    return null;
+}
+
+/** Prefer an explicit API category; otherwise infer from the service name and text. */
 export function normaliseCategory(item = {}) {
-    const rawCategory = item.category?.name
+    const explicitCategory = item.category?.name
         ?? item.category?.title
         ?? item.category?.label
         ?? item.category?.slug
-        ?? item.category
         ?? item.category_name
         ?? item.type
         ?? item.group
-        ?? item.service_type;
+        ?? item.service_type
+        ?? (typeof item.category === 'string' ? item.category : '');
 
-    const searchableText = [
-        typeof rawCategory === 'string' ? rawCategory : '',
-        item.name,
-        item.title,
+    const explicitMatch = categoryFromText(explicitCategory);
+    if (explicitMatch) return explicitMatch;
+
+    const nameText = [item.name, item.title, item.service_name, item.label]
+        .filter((value) => typeof value === 'string')
+        .join(' ');
+    const nameMatch = categoryFromText(nameText);
+    if (nameMatch) return nameMatch;
+
+    const allText = [
         item.description,
         item.details,
         item.summary
-    ].filter((value) => typeof value === 'string')
-        .join(' ')
-        .toLocaleLowerCase();
-
-    if (/tyre|tire/.test(searchableText)) return 'tyres';
-    if (/\bvan\b|\bfarm\b|\btractor\b|\bvehicles\b/.test(searchableText)) return 'vehicles';
-    if (/brake|repair|fix|fault/.test(searchableText)) return 'repairs';
-    if (/maintenance|service|servicing|inspection/.test(searchableText)) return 'maintenance';
-    return 'other';
+    ].filter((value) => typeof value === 'string').join(' ');
+    return categoryFromText(allText) || 'other';
 }
 
 export function categoryLabel(category) {
