@@ -34,7 +34,7 @@ The pages load `script.js` as an ES module. API, configuration, formatting and r
 
 ### 5. Configuration still required
 
-No personal customer number was supplied. At the user's request, `src/config.js` now uses customer `4` as a selected sample. This fetches customer 4's real API data; it does not fabricate the record or establish that customer 4 is Autokorjaamo Hakola. Replace `4` if the instructor later confirms a different assignment number.
+No personal customer number was supplied. At the user's request, `src/config.js` uses customer `4`. A live API check confirmed the record is Autokorjaamo Hakola, a car repair shop in Kauhava, matching the existing project. The API returns 9 items; the live check retrieved the first 6 and followed the cursor to the remaining page.
 
 ### 6. Tests performed
 
