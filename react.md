@@ -2,48 +2,79 @@
 
 ## What changed
 
-The Services listing was rebuilt as a Vite + React + TypeScript application in `app/`. It is published at `listing/` beside the existing plain HTML pages. The home, about and contact pages remain plain HTML/CSS/JavaScript.
+The E4 Services listing was rebuilt as a Vite + React + TypeScript application in `app/`. The production build is published under `listing/`. Home, About and Contact remain plain HTML/CSS/JavaScript, and the original vanilla listing remains at `listing.html` so both versions can be compared.
 
-The React version uses typed service and customer data, reusable service-card components, controlled search/filter inputs, React state for API data and pagination, and React Router's `HashRouter` for service detail URLs that work on GitHub Pages.
+The React app uses typed service/customer data, reusable service cards, controlled search and category inputs, React state for API data and pagination, and a Context value for customer number 4. Routing uses `HashRouter` and the `react-router` package from the supplied `react-base-2` starter. It has a listing route, an `/item/:id` detail route and a `*` not-found route. The API effect uses an `AbortController` for cleanup; HTTP 429 responses are retried after `Retry-After`, up to three attempts.
 
-## Comparison
+## Feature comparison
 
 | Area | E1–E4 vanilla version | E5 React version |
 |---|---|---|
-| UI updates | Query DOM elements and update text/children manually | Render from component props and state |
-| Service cards | `makeServiceCard()` creates DOM nodes | `ServiceCard` returns JSX |
-| Search and filters | Event listeners and manual re-render function | Controlled inputs and `useState` |
-| Pagination | Cursor variable and button event listener | Cursor state and a React event handler |
-| Navigation | Separate HTML page | Client-side routes with `HashRouter` |
-| Types | Runtime JavaScript checks | TypeScript types checked during build |
+| UI updates | Select DOM elements and update nodes/text manually | Render JSX from props and state |
+| Service cards | `makeServiceCard()` creates DOM nodes | `ServiceCard` renders typed props |
+| Search and filters | Event listeners update the listing | Controlled inputs with `useState` |
+| Pagination | Cursor variable and button listener | Cursor in React state and event handler |
+| Navigation | Listing is a separate HTML page | `HashRouter` routes list, item details and 404 |
+| Shared customer number | Imported configuration constant | `CustomerContext` read by the app |
+| Data types | JavaScript values checked at run time | TypeScript API and prop types checked during build |
 
-## Measurements
+## JavaScript and build size
 
-The source-line counts below were counted from the committed implementation files (including blank lines). The vanilla count includes the listing portion of `script.js` (192 lines) plus `src/api.js` (80), `src/format.js` (98) and `src/render.js` (158), for 528 lines total. The React count includes `app/src/App.tsx` (200), `ServiceCard.tsx` (48), `api.ts` (49), `format.ts` (97) and `types.ts` (57), for 435 lines total. These counts exclude the shared stylesheet and the React-specific stylesheet. The CI production build measured the React output at 271.91 kB JavaScript (86.72 kB gzip) and 11.11 kB CSS (3.02 kB gzip). The build transformed 45 modules and completed successfully.
+The vanilla version loads `script.js` and its four imported modules: `src/api.js`, `src/config.js`, `src/format.js` and `src/render.js`. Their repository file sizes are 14,487 + 2,501 + 252 + 3,462 + 5,777 = **26,479 bytes (26.48 kB)** of uncompressed JavaScript source in total. This is source-file size, not a minified or gzip build.
 
-- Vanilla listing implementation: count lines in `script.js`, `src/api.js`, `src/format.js` and `src/render.js` that are used by the listing.
-- React implementation: count lines in `app/src/`.
-- Production bundle: run `cd app && npm install && npm run build`, then record the generated JavaScript and CSS file sizes in `listing/assets/`.
-- Build result: record the terminal's TypeScript/build success or errors.
-- Browser performance: if comparing load times, use the same browser, network and cache conditions for both versions and report the method.
+The React production bundle is measured by the Vite build in GitHub Actions. Record the current successful build figures below after the final commit; the log prints the JavaScript and CSS file size and gzip size.
 
-| Measurement | Vanilla | React |
+| Measurement | Vanilla E4 listing | React E5 listing |
 |---|---:|---:|
-| Source lines (implementation files, blank lines included) | 528 | 435 |
-| Production JS bundle | Browser loads separate JS modules | 271.91 kB JS (86.72 kB gzip) + 11.11 kB CSS (3.02 kB gzip) |
-| Type-check/build | JavaScript syntax and tests | TypeScript check + Vite build |
+| JavaScript bytes | 26.48 kB source across 5 modules (uncompressed) | Record from final Vite build log |
+| CSS bytes | Shared `style.css` (includes the rest of the site) | Record from final Vite build log |
+| Build/type-check | Plain JavaScript; root unit tests and syntax checks | `tsc -b && vite build` |
 
-## Trade-offs
+These JavaScript numbers are not a perfectly like-for-like comparison: the vanilla side is the unbundled source files, whereas Vite produces an optimized React bundle. The gzip columns in the build log help show the transfer size of the React output.
 
-React keeps the interface consistent with state and makes the service card reusable. TypeScript catches many shape and nullability mistakes before publishing. The trade-off is an extra build step, dependencies and a larger JavaScript bundle than a small plain page. The existing plain pages remain simpler and do not need React.
+## Lighthouse comparison
 
-## Testing still to record
+**No Lighthouse score has been measured yet. Do not treat blank results as zero.** Run the same Lighthouse mode for both published pages and enter the scores from Chrome DevTools.
 
-- [ ] `npm run build` succeeds in `app/`.
-- [ ] Loading, error, empty and data states checked.
-- [ ] Search and all category filters checked.
+- Vanilla listing: `https://shahriarsahed.github.io/Assignment/listing.html`
+- React listing: `https://shahriarsahed.github.io/Assignment/listing/`
+
+Suggested repeatable method:
+1. Open one URL in Chrome, then open DevTools (F12).
+2. Select the Lighthouse tab. Choose Navigation and the Mobile category/device setting.
+3. Run Lighthouse and record Performance, Accessibility, Best Practices and SEO.
+4. Repeat for the other URL using the same mode and conditions. Ideally run each three times and record the average; do not compare a mobile run with a desktop run.
+
+| Lighthouse category | Vanilla E4 | React E5 |
+|---|---:|---:|
+| Performance | Not measured | Not measured |
+| Accessibility | Not measured | Not measured |
+| Best Practices | Not measured | Not measured |
+| SEO | Not measured | Not measured |
+
+## What was easier or harder
+
+React makes each service card a component, and the list is re-rendered from state instead of manually updating several DOM elements. Controlled inputs keep the search field and filter selection in sync with the displayed services. TypeScript catches many mistakes in API data and component props before the production build. React Router also gives service detail pages URLs that can be bookmarked and reloaded on GitHub Pages when HashRouter is used.
+
+The React version was harder to set up: it needs dependencies, TypeScript configuration and a production build. The deployment workflow must publish the generated `listing/` files, not the `app/` source or `node_modules`. The built JavaScript is also larger than the vanilla source files, so bundle size and Lighthouse results should be considered.
+
+## Recommendation for this project
+
+For the current small workshop website, I would keep the Home, About and Contact pages as plain HTML. They are mostly content and simple form interactions. For the Services section, React is a reasonable choice because it combines API loading, pagination, search, filters and item-detail routes in one interactive area. If the service listing were much simpler and did not need routes or expanding interactions, the vanilla implementation would be lighter and simpler to maintain.
+
+This is a technical recommendation based on the current feature set. Review it and add your own view after completing the Lighthouse comparison.
+
+## E5 verification checklist
+
+- [ ] The live React listing loads and displays the course API data for customer 4.
+- [ ] Loading, error, empty and data states checked in a browser.
+- [ ] Search and every category filter checked.
 - [ ] Pagination checked through all API pages.
-- [ ] Service detail route and not-found route checked after refresh.
+- [ ] A service detail URL opens directly and still works after reload.
+- [ ] An unknown route shows the 404 view.
 - [ ] Home, About and Contact links work from the React listing.
-- [ ] Existing E1–E4 tests still pass.
-- [ ] GitHub Pages deployment and the `e5` tag checked.
+- [ ] Browser Console and Network panels show no app errors or missing build assets.
+- [ ] Existing E1–E4 automated and manual regression checks pass.
+- [ ] Record the final Vite JS/CSS size and actual Lighthouse scores above.
+- [ ] Confirm the GitHub Pages deployment is successful.
+- [ ] Create the `e5` tag only on the final verified commit.
