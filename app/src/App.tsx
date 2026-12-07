@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { HashRouter, Link, NavLink, Route, Routes, useParams } from 'react-router-dom';
 import { fetchCustomer, fetchItems } from './api';
-import { categoryName, customerFields, customerName, customerRecord, itemName, serviceSearchText, text } from './format';
+import { categoryName, categoryOf, customerFields, customerName, customerRecord, itemName, serviceSearchText, text } from './format';
 import ServiceCard from './ServiceCard';
 import type { Category, CustomerRecord, ServiceItem } from './types';
 import './app.css';
@@ -40,7 +40,7 @@ function ListingPage(props: ListingProps) {
   const [filter, setFilter] = useState<Category>('all');
   const [search, setSearch] = useState('');
   const visible = useMemo(() => props.items.filter((item) =>
-    (filter === 'all' || (filter === 'other' ? !['maintenance', 'repairs', 'tyres', 'vehicles'].includes(categoryNameFromItem(item)) : categoryNameFromItem(item) === filter))
+    (filter === 'all' || categoryOf(item) === filter)
     && serviceSearchText(item).includes(search.trim().toLocaleLowerCase())
   ), [props.items, filter, search]);
 
@@ -132,7 +132,7 @@ function ItemPage({ items }: { items: ServiceItem[] }) {
     <p><Link to="/">← Back to services</Link></p>
     <h1>{itemName(item)}</h1>
     <p>{text(item.description) || text(item.details) || text(item.summary) || 'More information is not available from the course API.'}</p>
-    <p><strong>Category:</strong> {categoryName(categoryNameFromItem(item) as Category)}</p>
+    <p><strong>Category:</strong> {categoryName(categoryOf(item))}</p>
     <p><a href="../contact.html">Request this service</a></p>
   </main>;
 }
