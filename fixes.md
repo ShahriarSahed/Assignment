@@ -30,7 +30,7 @@ The API helpers check `response.ok`, attach HTTP status and `Retry-After` metada
 
 ### 4. Modules and tests
 
-The pages load `script.js` as an ES module. API, configuration, formatting and rendering code live in separate modules. There is no bundler requirement for GitHub Pages. Automated tests are written for URL construction, retry behaviour, status text and category mapping; they still need to be executed.
+The pages load `script.js` as an ES module. API, configuration, formatting and rendering code live in separate modules. There is no bundler requirement for GitHub Pages. Pure formatting helpers are unit-tested, including the lecture requirement that a zero price formats as `€0.00`.
 
 ### 5. Configuration still required
 
