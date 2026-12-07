@@ -19,7 +19,7 @@ The site remains plain HTML, CSS and JavaScript. It uses browser ES modules dire
 
 ## Required setup before testing or publishing E4
 
-Open `src/config.js` and set `CUSTOMER_ID` to the customer number (1–10) printed on your own assignment brief. Do not use `0`: that is the lecture café, not your assigned client. The customer number was not present in the repository or uploaded starter files, so it has deliberately not been guessed in this branch.
+This project is currently configured with `CUSTOMER_ID = 4`, selected as a sample because no personal customer number was provided. The API returns customer 4's real data; it is not fabricated and it is not verified to be Autokorjaamo Hakola. If your teacher later gives you a different assigned number, replace `4` in `src/config.js`. Valid student customer numbers are 1–10; `0` is the lecture café.
 
 Serve the project over HTTP when testing locally (ES modules do not reliably load from `file://`). For example:
 
