@@ -38,4 +38,4 @@ No personal customer number was supplied. At the user's request, `src/config.js`
 
 ### 6. Tests performed
 
-Automated tests are included in `tests/`, but they have not yet been executed in a Node.js environment. Run `npm test` after configuring the customer number. Real API and manual browser checks also remain to be completed.
+Automated tests are included in `tests/`. Run `npm test` in Node.js. Live API and manual browser checks are still required; this environment could not reach the course API host.
