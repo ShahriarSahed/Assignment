@@ -6,7 +6,7 @@ export function text(value: unknown): string {
   return '';
 }
 
-function categoryFromText(value: string): Category | null {
+function categoryFromText(value: string): Exclude<Category, 'all'> | null {
   const valueLower = value.toLocaleLowerCase();
   if (/tyre|tire/.test(valueLower)) return 'tyres';
   if (/brake|repair|fix|fault/.test(valueLower)) return 'repairs';
@@ -79,14 +79,15 @@ export function customerFields(customer: CustomerRecord): Array<[string, string]
   const person = typeof customer.contact === 'string'
     ? customer.contact
     : text(contact.name) || text(contact.person) || text(customer.contact_name);
-  return [
+  const fields: Array<[string, string]> = [
     ['Address', text(customer.address) || text(customer.street_address) || text(customer.location)],
     ['Town', text(customer.town) || text(customer.city)],
     ['Contact person', person],
     ['Phone', text(customer.phone) || text(customer.telephone) || text(contact.phone)],
     ['Email', text(customer.email) || text(contact.email)],
     ['Website', text(customer.website) || text(customer.url)]
-  ].filter((entry) => Boolean(entry[1]));
+  ];
+  return fields.filter(([, value]) => Boolean(value));
 }
 
 export function serviceSearchText(item: ServiceItem): string {
