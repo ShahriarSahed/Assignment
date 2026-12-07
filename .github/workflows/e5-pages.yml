@@ -6,6 +6,7 @@ on:
       - main
       - assignment-5-work
       - assignment-6-work
+      - e6-final-audit
   pull_request:
     branches:
       - main
@@ -51,6 +52,35 @@ jobs:
       - name: Type-check and build React listing
         working-directory: app
         run: npm run build
+      - name: Install audit browser and Lighthouse (audit branch only)
+        if: github.ref == 'refs/heads/e6-final-audit'
+        working-directory: app
+        run: |
+          npm install --no-save --package-lock=false playwright lighthouse
+          npx playwright install --with-deps chromium
+      - name: Audit corrected E6 production website
+        if: github.ref == 'refs/heads/e6-final-audit'
+        working-directory: app
+        run: node checks/e6-browser-audit.mjs
+      - name: Build exact tagged E5 for Lighthouse comparison
+        if: github.ref == 'refs/heads/e6-final-audit'
+        run: |
+          git fetch origin tag e5 --depth=1
+          git worktree add --detach "$RUNNER_TEMP/e5-snapshot" e5
+          git -C "$RUNNER_TEMP/e5-snapshot" rev-parse HEAD
+          npm --prefix "$RUNNER_TEMP/e5-snapshot/app" install --no-audit --no-fund
+          npm --prefix "$RUNNER_TEMP/e5-snapshot/app" run build
+      - name: Run Lighthouse on tagged E5 vanilla and React builds
+        if: github.ref == 'refs/heads/e6-final-audit'
+        working-directory: app
+        run: node checks/lighthouse-audit.mjs "$RUNNER_TEMP/e5-snapshot"
+      - name: Upload Lighthouse evidence
+        if: always() && github.ref == 'refs/heads/e6-final-audit'
+        uses: actions/upload-artifact@v4
+        with:
+          name: e5-lighthouse-results-${{ github.run_attempt }}
+          path: app/audit-results/
+          if-no-files-found: warn
       - name: Ensure runtime code has no simulation parameters
         run: |
           if grep -En 'simulate=|mode=' script.js src/*.js app/src/*.ts app/src/*.tsx; then
