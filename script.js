@@ -49,8 +49,11 @@ function initServiceListing() {
                 item.summary,
                 item.category?.name,
                 item.category,
-                item.type
-            ].filter((value) => typeof value === 'string').join(' ').toLocaleLowerCase();
+                item.type,
+                item.price_from,
+                item.duration_h,
+                ...(Array.isArray(item.includes) ? item.includes : [item.includes])
+            ].filter((value) => typeof value === 'string' || typeof value === 'number').join(' ').toLocaleLowerCase();
 
             const matchesFilter = activeFilter === 'all' || cardCategory === activeFilter;
             const matchesSearch = text.includes(searchTerm);
