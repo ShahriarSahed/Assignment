@@ -4,7 +4,7 @@ const CUSTOMER_ID = 4;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function getJSONWith429Retry(path) {
-    const url = new URL(path, API_BASE + '/');
+    const url = new URL(String(path).replace(/^\\/+/, ''), API_BASE + '/');
     url.searchParams.set('customer', String(CUSTOMER_ID));
 
     for (let attempt = 1; attempt <= 3; attempt += 1) {
@@ -29,7 +29,7 @@ if (!customer || typeof customer !== 'object' || Array.isArray(customer)) {
     throw new Error('/customer did not return a JSON object');
 }
 
-const pageUrl = new URL('/items', API_BASE);
+const pageUrl = new URL('items', API_BASE + '/');
 pageUrl.searchParams.set('customer', String(CUSTOMER_ID));
 pageUrl.searchParams.set('limit', '1');
 
