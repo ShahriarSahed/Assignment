@@ -5,7 +5,7 @@ export const CUSTOMER_ID = 4;
 export const PAGE_SIZE = 6;
 
 function endpoint(path: string, params: Record<string, string | number | null> = {}): URL {
-  const url = new URL(path.replace(/^\\/+/, ''), `${API_BASE}/`);
+  const url = new URL(path.replace(/^\/+/, ''), `${API_BASE}/`);
   url.searchParams.set('customer', String(CUSTOMER_ID));
   for (const [key, value] of Object.entries(params)) {
     if (value !== null) url.searchParams.set(key, String(value));
