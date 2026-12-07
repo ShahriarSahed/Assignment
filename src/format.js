@@ -63,3 +63,35 @@ export function displayValue(value) {
     if (typeof value === 'number' || typeof value === 'boolean') return String(value);
     return '';
 }
+
+
+const euro = new Intl.NumberFormat('en-FI', {
+    style: 'currency',
+    currency: 'EUR'
+});
+
+/** Format a price, keeping zero as a valid price rather than treating it as missing. */
+export function formatPrice(price) {
+    if (price === null || price === undefined || price === '') return '';
+    const numericPrice = typeof price === 'number' ? price : Number(price);
+    return Number.isFinite(numericPrice) ? euro.format(numericPrice) : displayValue(price);
+}
+
+/** Course API duration_h values are measured in hours. */
+export function formatDurationHours(hours) {
+    const value = displayValue(hours);
+    return value ? value + ' h' : '';
+}
+
+/** Format the API's includes list without exposing null or undefined values. */
+export function formatIncludes(includes) {
+    const values = Array.isArray(includes)
+        ? includes.map((value) => {
+            if (value && typeof value === 'object') {
+                return displayValue(value.name ?? value.label ?? value.title);
+            }
+            return displayValue(value);
+        }).filter(Boolean)
+        : [displayValue(includes)].filter(Boolean);
+    return values.join(', ');
+}
