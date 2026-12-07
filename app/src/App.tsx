@@ -33,7 +33,7 @@ type ListingProps = {
   loadMore: () => void;
   customer: CustomerRecord | null;
   customerStatus: string;
-  customerError: string;
+  customerError: boolean;
 };
 
 function ListingPage(props: ListingProps) {
