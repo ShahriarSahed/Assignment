@@ -10,6 +10,8 @@ const CATEGORY_LABELS = Object.freeze({
 export function normaliseCategory(item = {}) {
     const rawCategory = item.category?.name
         ?? item.category?.title
+        ?? item.category?.label
+        ?? item.category?.slug
         ?? item.category
         ?? item.category_name
         ?? item.type
@@ -28,7 +30,7 @@ export function normaliseCategory(item = {}) {
         .toLocaleLowerCase();
 
     if (/tyre|tire/.test(searchableText)) return 'tyres';
-    if (/van|farm|tractor|vehicle/.test(searchableText)) return 'vehicles';
+    if (/\bvan\b|\bfarm\b|\btractor\b|\bvehicles\b/.test(searchableText)) return 'vehicles';
     if (/brake|repair|fix|fault/.test(searchableText)) return 'repairs';
     if (/maintenance|service|servicing|inspection/.test(searchableText)) return 'maintenance';
     return 'other';
