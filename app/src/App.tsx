@@ -41,6 +41,7 @@ type ListingProps = {
   loading: boolean;
   error: string;
   loadMore: () => void;
+  retry: () => void;
   customer: CustomerRecord | null;
   customerStatus: string;
   customerError: boolean;
@@ -138,7 +139,7 @@ function ListingPage(props: ListingProps) {
           </button>
         )}
         {props.error && props.items.length === 0 && (
-          <button type="button" onClick={props.loadMore} disabled={props.loading}>Try again</button>
+          <button type="button" onClick={props.retry} disabled={props.loading}>Try again</button>
         )}
       </section>
 
@@ -291,6 +292,7 @@ function AppContent({ customerId }: AppContentProps) {
       setNext(page.next === null || page.next === undefined || page.next === ''
         ? null
         : String(page.next));
+      setError('');
     } catch (caught) {
       if (signal.aborted || (caught instanceof Error && caught.name === 'AbortError')) return;
       setError(caught instanceof Error
@@ -347,6 +349,15 @@ function AppContent({ customerId }: AppContentProps) {
     void loadPage(next, items.length > 0, controller.signal);
   }, [next, loading, items.length, loadPage]);
 
+  const retryInitial = useCallback(() => {
+    if (loading) return;
+
+    listController.current?.abort();
+    const controller = new AbortController();
+    listController.current = controller;
+    void loadPage(null, false, controller.signal);
+  }, [loading, loadPage]);
+
   return (
     <>
       <Header />
@@ -361,6 +372,7 @@ function AppContent({ customerId }: AppContentProps) {
               loading={loading}
               error={error}
               loadMore={loadMore}
+              retry={retryInitial}
               customer={customer}
               customerStatus={customerStatus}
               customerError={customerError}
