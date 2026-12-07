@@ -6,6 +6,7 @@ on:
       - main
       - assignment-5-work
       - assignment-6-work
+      - e6-browser-audit
   pull_request:
     branches:
       - main
@@ -51,6 +52,16 @@ jobs:
       - name: Type-check and build React listing
         working-directory: app
         run: npm run build
+      - name: Install Chromium browser test tools (audit branch only)
+        if: github.ref == 'refs/heads/e6-browser-audit'
+        working-directory: app
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Audit production website interactions
+        if: github.ref == 'refs/heads/e6-browser-audit'
+        working-directory: app
+        run: node checks/e6-browser-audit.mjs
       - name: Ensure runtime code has no simulation parameters
         run: |
           if grep -En 'simulate=|mode=' script.js src/*.js app/src/*.ts app/src/*.tsx; then
