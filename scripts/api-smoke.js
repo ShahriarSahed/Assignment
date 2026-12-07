@@ -32,7 +32,7 @@ if (!customer || typeof customer !== 'object' || Array.isArray(customer)) {
 
 const pageUrl = new URL('items', API_BASE + '/');
 pageUrl.searchParams.set('customer', String(CUSTOMER_ID));
-pageUrl.searchParams.set('limit', '1');
+pageUrl.searchParams.set('limit', '6');
 
 let page;
 for (let attempt = 1; attempt <= 3; attempt += 1) {
@@ -55,8 +55,11 @@ if (!page || !Array.isArray(page.items)) {
 }
 
 console.log(`Live course API check passed for customer ${CUSTOMER_ID}.`);
+console.log(`Customer: ${customer.company ?? 'name not supplied'} (${customer.type ?? 'type not supplied'}), ${customer.town ?? 'town not supplied'}`);
 console.log(`Customer fields returned: ${Object.keys(customer).join(', ')}`);
 console.log(`Items: total=${page.total ?? 'not supplied'}, first-page count=${page.items.length}, next-cursor=${page.next == null ? 'none' : 'available'}`);
+console.log(`First-page item names: ${page.items.map((item) => item?.name ?? '(unnamed)').join(' | ')}`);
 if (page.items[0] && typeof page.items[0] === 'object') {
     console.log(`First item fields: ${Object.keys(page.items[0]).join(', ')}`);
+    console.log(`Example item values: price_from=${page.items[0].price_from ?? 'not supplied'}, duration_h=${page.items[0].duration_h ?? 'not supplied'}, includes=${Array.isArray(page.items[0].includes) ? page.items[0].includes.join('; ') : 'not supplied'}`);
 }
