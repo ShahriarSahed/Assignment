@@ -31,7 +31,7 @@ Open `http://localhost:8000`, or use VS Code Live Server. GitHub Pages serves th
 
 ## E4 behaviour
 
-- The Services page reads workshop details from `/customer` and service records from `/items` using the assigned customer number.
+- The Services page reads workshop details from `/customer?customer=4` and service records from `/items?customer=4`. The live API smoke check verifies the customer record and follows the pagination cursor to the next page.
 - It displays loading, empty, success and error states.
 - HTTP 429 responses are retried only after the `Retry-After` delay, with at most three attempts in total. Other errors are not retried.
 - The API's `next` cursor is passed back unchanged by the Show more button. The button is hidden when there is no next page.
