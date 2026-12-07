@@ -11,7 +11,7 @@ function categoryFromText(value: string): Category | null {
   if (/tyre|tire/.test(valueLower)) return 'tyres';
   if (/brake|repair|fix|fault/.test(valueLower)) return 'repairs';
   if (/maintenance|service|servicing|inspection/.test(valueLower)) return 'maintenance';
-  if (/\\bvan\\b|\\bfarm\\b|\\btractor\\b|\\bvehicles?\\b/.test(valueLower)) return 'vehicles';
+  if (/\bvan\b|\bfarm\b|\btractor\b|\bvehicles?\b/.test(valueLower)) return 'vehicles';
   return null;
 }
 
