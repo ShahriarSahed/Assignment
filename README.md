@@ -8,7 +8,7 @@
 - `contact.html` – accessible service request form with validation and a browser-local draft (E3)
 - `style.css` – shared responsive styling, light/dark colour schemes and component styles
 - `script.js` – ES module that wires the listing and contact form together
-- `src/config.js` – course API address, assigned customer number and page size
+- `src/config.js` – course API address, selected customer number and page size
 - `src/api.js` – URL building, JSON fetching and 429 retry handling
 - `src/format.js` – category and status formatting
 - `src/render.js` – safe DOM rendering for API data
