@@ -48,7 +48,7 @@ Node.js 22 or newer is recommended. Run:
 npm test
 ```
 
-The tests cover URL construction, missing-customer protection, HTTP error metadata, 429 retry timing and limits, non-429 handling, category mapping and listing status text.
+The 14 automated tests cover URL construction, selected customer 4, missing-customer protection, HTTP error metadata, 429 retry timing and limits, non-429 handling, category mapping, listing status text, price formatting (including zero), duration and included-work formatting. GitHub Actions also checks JavaScript syntax, absence of simulation parameters and the live customer 4 API endpoints.
 
 ## E1–E3 regression checklist
 
