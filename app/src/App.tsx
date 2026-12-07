@@ -142,7 +142,8 @@ function AppContent() {
       const page = await fetchItems(cursor, (seconds) => setError(`The server is busy. Trying again in ${seconds} seconds…`));
       if (!page || !Array.isArray(page.items)) throw new Error('The server returned an unexpected services list.');
       const valid = page.items.filter((entry) => entry && typeof entry === 'object');
-      setItems((current) => append ? [...current, ...valid] : valid);\n      setError('');
+      setItems((current) => append ? [...current, ...valid] : valid);
+      setError('');
       const parsedTotal = page.total === null || page.total === undefined ? Number.NaN : Number(page.total);
       setTotal(Number.isFinite(parsedTotal) && parsedTotal >= 0 ? parsedTotal : valid.length);
       setNext(page.next === null || page.next === undefined || page.next === '' ? null : String(page.next));
