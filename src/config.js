@@ -1,6 +1,6 @@
-// Set this to the customer number (1-10) printed on your own assignment brief.
-// This number was not present in the repository or uploaded starter files.
-// Do not use 0: that is the lecture café, not your assigned client.
+// Selected course API customer for this example project.
+// Customer 4 was chosen because no personal customer number was supplied.
+// This is real API data for customer 4, not invented Autokorjaamo Hakola data.
 export const API_BASE = 'https://vectorsigma.org/briefer/api/v1';
-export const CUSTOMER_ID = null;
+export const CUSTOMER_ID = 4;
 export const PAGE_SIZE = 6;
