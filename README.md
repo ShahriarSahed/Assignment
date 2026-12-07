@@ -1,50 +1,68 @@
-# Autokorjaamo Hakola – E1, E2 and E3 website project
+# Autokorjaamo Hakola – E1 to E4 website project
 
 ## Pages and files
 
-- index.html – home page
-- about.html – about the workshop
-- listing.html – services page with category filters, text search and a result count (E3)
-- contact.html – accessible service request form with validation and a browser-local draft (E3)
-- style.css – shared responsive styling, E2 colour schemes and E3 component styles
-- script.js – shared deferred JavaScript for listing filters, contact validation, local draft storage and form status
-- plan.md – website proposal and customer requirements
-- moodboard.md – E2 design reasoning, colours, fonts and references
-- fixes.md – broken/fixed notes and checks
-- ai-log.md – AI use log; review it and keep it accurate
+- `index.html` – home page
+- `about.html` – about the workshop
+- `listing.html` – API-backed services page with category filters, text search, pagination and customer details (E3/E4)
+- `contact.html` – accessible service request form with validation and a browser-local draft (E3)
+- `style.css` – shared responsive styling, light/dark colour schemes and component styles
+- `script.js` – ES module that wires the listing and contact form together
+- `src/config.js` – course API address, selected customer number and page size
+- `src/api.js` – URL building, JSON fetching and 429 retry handling
+- `src/format.js` – category and status formatting
+- `src/render.js` – safe DOM rendering for API data
+- `tests/` – Node.js unit tests for API helpers and formatting
+- `plan.md`, `moodboard.md`, `fixes.md`, `ai-log.md` – project documentation
 
-The site uses a native HTML popover menu in the page header. It does not use a JavaScript framework or external library.
+The site remains plain HTML, CSS and JavaScript. It uses browser ES modules directly; Vite is not required for the GitHub Pages site.
 
-## Open in Visual Studio Code
+## Required setup before testing or publishing E4
 
-1. Download and extract this project folder, or clone the repository:
-   git clone https://github.com/ShahriarSahed/Assignment.git
-2. Open Visual Studio Code.
-3. Choose **File → Open Folder** and select the project folder.
-4. Open index.html in a browser. Live Server is recommended when testing local storage.
+This project is configured with `CUSTOMER_ID = 4`. The live course API confirms that customer 4 is **Autokorjaamo Hakola**, a car repair shop in Kauhava, so it matches this website. The API returns 9 services. Valid student customer numbers are 1–10; `0` is the lecture café.
 
-## E3 testing checklist
+Serve the project over HTTP when testing locally (ES modules do not reliably load from `file://`). For example:
 
-- On listing.html, test all category buttons using both mouse and keyboard.
-- Search for words such as “brakes”, “tyres” and “servicing”; combine search with each category filter.
-- Confirm the result status changes and that no-match results are explained.
-- On contact.html, submit the empty form and confirm that errors appear, are linked to fields and focus moves to the first error.
-- Test an invalid email, an invalid registration number, an invalid phone number and a past date. Fix each field and confirm its error clears.
-- Enter valid details and confirm the status says “Your request is ready” without claiming that an email was sent.
-- Type part of a request, reload the page and confirm that the draft is restored. Test the clear-draft button too.
-- Open the “Good to know” popover with the keyboard. Check that Tab reaches its links, Escape closes it, and the menu opens beneath its button.
-- Use the Tab key through all pages. Confirm all links, buttons, search input and form fields are reachable and visibly focused.
-- Check the browser console for JavaScript errors.
-- Test the four pages at 320 px, 360 px, 768 px and 1280 px, with no horizontal scrolling at 320 px.
-- Test light and dark colour schemes.
-- Validate all four HTML pages at https://validator.w3.org/nu/.
+```sh
+python -m http.server 8000
+```
 
-## E1 and E2 checks to keep passing
+Open `http://localhost:8000`, or use VS Code Live Server. GitHub Pages serves the files over HTTP, so the modules work there without a bundler.
 
-- Confirm all four pages load style.css and script.js.
+## E4 behaviour
+
+- The Services page reads workshop details from `/customer?customer=4` and service records from `/items?customer=4`. The live API smoke check verifies the customer record and follows the pagination cursor to the next page.
+- It displays loading, empty, success and error states.
+- HTTP 429 responses are retried only after the `Retry-After` delay, with at most three attempts in total. Other errors are not retried.
+- The API's `next` cursor is passed back unchanged by the Show more button. The button is hidden when there is no next page.
+- E3 category filters and text search continue to work across all records loaded so far.
+- API text is inserted with `textContent`; missing values are omitted and failed images are removed.
+- Service cards display the API's `price_from`, `duration_h` and `includes` fields, including correct formatting for a zero price.
+- No simulation or mode parameters are added to production API requests.
+
+## Tests
+
+Node.js 22 or newer is recommended. Run:
+
+```sh
+npm test
+```
+
+The 14 automated tests cover URL construction, selected customer 4, missing-customer protection, HTTP error metadata, 429 retry timing and limits, non-429 handling, category mapping, listing status text, price formatting (including zero), duration and included-work formatting. GitHub Actions also checks JavaScript syntax, absence of simulation parameters and the live customer 4 API endpoints.
+
+## E1–E3 regression checklist
+
+- Confirm all four pages load `style.css` and `script.js`.
 - Test navigation links and the published GitHub Pages site.
-- Check the responsive layout, colour schemes and focus indicators.
-- Keep plan.md, moodboard.md and fixes.md in the repository.
+- Check responsive layout, colour schemes and focus indicators.
+- On `listing.html`, combine each category filter with searches such as “brakes”, “tyres” and “servicing”.
+- On `contact.html`, submit the empty form and test invalid email, registration, phone and past date values.
+- Enter valid details and confirm the status says “Your request is ready” without claiming that an email was sent.
+- Type part of a request, reload the page and confirm that the draft is restored. Test “Clear saved draft” too.
+- Open the “Good to know” popover with the keyboard. Check Tab, Escape and visible focus.
+- Check the browser console for JavaScript errors.
+- Test at 320 px, 360 px, 768 px and 1280 px, with no horizontal scrolling at 320 px.
+- Test light and dark colour schemes and validate all four HTML pages.
 
 ## Important: form and privacy
 
@@ -52,4 +70,4 @@ The service request is checked in the browser only. GitHub Pages does not proces
 
 The form draft is stored in local storage in the current browser on the current device. It is not sent to the workshop. Do not save personal details on a shared device; use “Clear saved draft” when finished.
 
-The customer brief does not contain the business's phone number, email address, street address, opening hours, logo or prices. Do not invent these details; ask the customer for them.
+The customer brief does not contain the business's phone number, email address, street address, opening hours, logo, photos or prices. Do not invent these details; ask the customer for them.

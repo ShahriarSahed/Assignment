@@ -28,3 +28,14 @@
 - **Privacy note:** The request draft is saved in the current browser on the current device. The page warns visitors not to save personal details on a shared device and provides a clear-draft button.
 - **Student review:** Read the JavaScript and HTML, confirm that the behaviour matches the workshop brief, and record any changes you personally make.
 - **Testing status:** E3 browser, keyboard, screen-reader and live-site checks are still pending. Do not mark E3 fully tested until you complete the checklist in the README and check the published site.
+
+
+## E4 – course API, loading states and pagination
+
+- **Tool used:** ChatGPT.
+- **Materials supplied:** Lecture 7, “Talking to a server: fetch, promises and the course API”, Lecture 8, “One file becomes many: modules, npm, Vite and testing”, and the `js-base-4.zip` starter project.
+- **AI assistance:** Helped replace the hard-coded Services cards with course API rendering; separated API, configuration, formatting and rendering helpers into ES modules; added customer details, loading/empty/error states, 429 retry handling, cursor pagination, and retained the E3 search and category filters. Added Node unit tests for URL building, HTTP error metadata, retry handling, category mapping, listing status, starting-price formatting, durations and included work.
+- **Technical choices:** The site remains plain HTML, CSS and JavaScript for GitHub Pages. API content is rendered with `textContent`, optional values are omitted, and images are removed if loading fails. The contact form remains a local browser-side check and does not claim to send a request.
+- **Configuration:** No personal customer number was provided. At the student's request, `CUSTOMER_ID` was set to `4`. A live API query confirmed that customer 4 is Autokorjaamo Hakola, a car repair shop in Kauhava, matching the existing project. The API returns 9 services.
+- **Testing:** GitHub Actions ran the automated test suite successfully (14 tests), checked JavaScript syntax and ensured no `mode=` or `simulate=` parameters remain in runtime code. A live API smoke test confirmed customer 4, six first-page items, the next cursor and the remaining page. Manual browser testing and the E4 checker on the published `e4` tag remain to be completed.
+- **Student review:** Read the new API and rendering modules, confirm the customer details look correct, run the E4 checker against the published page, and record actual browser and live-site test results here before submitting.

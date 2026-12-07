@@ -1,0 +1,42 @@
+name: E4 checks
+
+on:
+  push:
+    branches:
+      - main
+      - assignment-4-work
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run unit tests
+        run: npm test
+      - name: Check JavaScript syntax
+        shell: bash
+        run: |
+          set -e
+          for file in script.js src/*.js tests/*.js; do
+            node --check "$file"
+          done
+      - name: Check live course API endpoints for customer 4
+        run: node scripts/api-smoke.js
+      - name: Ensure test simulation parameters are absent from runtime code
+        shell: bash
+        run: |
+          if grep -En 'simulate=|mode=' script.js src/*.js; then
+            echo "Remove API simulation parameters before E4 submission."
+            exit 1
+          fi

@@ -1,23 +1,41 @@
-# Broken / fixed notes – E2
+# Broken / fixed notes – E2 and E4
 
-## 1. Missing shared stylesheet
+## E2 notes
 
-**Problem:** The four HTML pages did not link to a shared stylesheet, so they had no consistent E2 visual design or responsive layout.
+### 1. Shared stylesheet
 
-**Fix:** Added one `style.css` file and linked it from `index.html`, `about.html`, `listing.html` and `contact.html`. It contains the colour, font, spacing, Flexbox, Grid, responsive, dark-mode, focus, reduced-motion and print rules.
+The four pages use the common `style.css` file for colour, typography, responsive layout, focus, dark mode and component styling.
 
-**How to check:** Open each page and confirm that the same header, navigation, typography and footer styling appear. In the Network panel, confirm that `style.css` loads successfully (HTTP 200 or 304).
+### 2. Existing contact form
 
-## 2. Existing contact-form script kept
+`contact.html` already loaded the existing `script.js` file. The script reference was retained and changed to an ES module so it can import the new source modules.
 
-**Existing item checked:** `contact.html` already loads `script.js`, and the repository already contains a file with that exact name. No filename correction was needed in this repository.
+### 3. Responsive and accessibility checks
 
-**How to check:** Open `contact.html`, open Developer Tools → Network, reload the page and check that `script.js` loads successfully. Then try an invalid registration number and a date in the past.
+The pages retain their viewport meta tags, mobile-first layout, wrapping navigation, fluid headings, visible keyboard focus and system colour preferences.
 
-## 3. Responsive and accessibility checks
+## E4 – course API integration
 
-**Existing item kept:** All four pages already had a viewport meta tag. Those tags were kept so mobile browsers use the device width.
+### 1. Static listing replaced by API records
 
-**Fix:** The stylesheet uses a mobile-first layout, wrapping navigation, fluid headings, flexible service cards, visible keyboard focus and system colour preferences. No inline styles or CSS frameworks were added.
+The E3 Services page contained hard-coded service cards. E4 requires the assigned customer's records from the course API. The page now has an initially empty list container. The script requests `/items`, renders records with DOM nodes and `textContent`, and preserves E3's category filters and text search. The API's `next` cursor is passed back unchanged when “Show more” is selected.
 
-**How to check:** Test at 320 px, 360 px, 768 px and 1280 px. At 320 px, there should be no sideways scrolling. Use Tab to move through links and form controls, and test both light and dark system themes.
+### 2. Customer details and request states
+
+The page requests `/customer` and renders only the details and opening hours supplied by the API. The service list shows loading, empty, success and error messages. Missing values are omitted, and failed images are removed rather than left broken.
+
+### 3. Rate limiting
+
+The API helpers check `response.ok`, attach HTTP status and `Retry-After` metadata to errors, and retry only 429 responses. There are at most three attempts in total, with the supplied delay respected. Other HTTP errors are not retried.
+
+### 4. Modules and tests
+
+The pages load `script.js` as an ES module. API, configuration, formatting and rendering code live in separate modules. There is no bundler requirement for GitHub Pages. Pure formatting helpers are unit-tested, including the lecture requirement that a zero price formats as `€0.00`.
+
+### 5. Configuration still required
+
+No personal customer number was supplied. At the user's request, `src/config.js` uses customer `4`. A live API check confirmed the record is Autokorjaamo Hakola, a car repair shop in Kauhava, matching the existing project. The API returns 9 items; the live check retrieved the first 6 and followed the cursor to the remaining page.
+
+### 6. Tests performed
+
+GitHub Actions completed successfully: all 14 automated tests passed, JavaScript syntax checks passed, the live API smoke check confirmed customer 4 and its items/pagination, and the runtime-code check found no `mode=` or `simulate=` parameters. Manual browser and E4 checker verification on the published `e4` tag still remain.
