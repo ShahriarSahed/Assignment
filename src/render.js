@@ -118,12 +118,16 @@ export function renderCustomerDetails(customer, elements) {
         ? customer.customer
         : customer || {};
     const contact = data.contact && typeof data.contact === 'object' ? data.contact : {};
+    const contactPerson = typeof data.contact === 'string'
+        ? data.contact
+        : firstText(contact.name, contact.person, data.contact_name);
 
     elements.name.textContent = firstText(data.company, data.name, data.business_name, data.title);
 
     const fields = [
         ['Address', firstText(data.address, data.street_address, data.location)],
         ['Town', firstText(data.town, data.city)],
+        ['Contact person', contactPerson],
         ['Phone', firstText(data.phone, data.telephone, contact.phone)],
         ['Email', firstText(data.email, contact.email)],
         ['Website', firstText(data.website, data.url)]
