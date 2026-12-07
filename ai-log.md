@@ -59,3 +59,5 @@
 ### E6 follow-up
 
 - ChatGPT reran the GitHub workflows and performed a separate Chromium audit with controlled API data (12 passed). The API smoke test confirmed nine real services. The audit exposed a mismatch in the opening-hours schema, corrected in `formatOpeningHours` with new automated tests. Also exposed service details already present in the API (price, duration, included work) rather than suggesting no information is available when only a description is missing. No peer observations have been fabricated.
+
+- Follow-up verification: 14 legacy and 7 E6 unit tests passed, TypeScript/Vite build passed, 12 Chromium scenarios passed using controlled responses, the live API smoke check passed and Pages deployment succeeded. Measured actual Lighthouse mobile scores using the original E5 tag (not E6): vanilla 96/100/96/90 and React 99/100/96/100 for Performance/Accessibility/Best Practices/SEO. Raw reports show an automatic favicon 404 on the local audit server, and a missing vanilla meta description. Results and links are in react.md and e6.md. The original tags were not changed. The student must complete the three peer observations/reports personally.

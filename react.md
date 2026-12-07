@@ -34,23 +34,18 @@ These JavaScript numbers are not a perfectly like-for-like comparison: the vanil
 
 ## Lighthouse comparison
 
-**No Lighthouse score has been measured yet. Do not treat blank results as zero.** Run the same Lighthouse mode for both published pages and enter the scores from Chrome DevTools.
-
-- Vanilla listing: `https://shahriarsahed.github.io/Assignment/listing.html`
-- React listing: `https://shahriarsahed.github.io/Assignment/listing/`
-
-Suggested repeatable method:
-1. Open one URL in Chrome, then open DevTools (F12).
-2. Select the Lighthouse tab. Choose Navigation and the Mobile category/device setting.
-3. Run Lighthouse and record Performance, Accessibility, Best Practices and SEO.
-4. Repeat for the other URL using the same mode and conditions. Ideally run each three times and record the average; do not compare a mobile run with a desktop run.
+Actual measurements on 7 December 2026 using Lighthouse 13.7.0 (mobile, navigation, simulated throttling). Both versions were rebuilt/served from the original `e5` tag on the same GitHub Actions runner. The browser precheck loaded six real API service cards on each listing. One run per version, on a local HTTP server under /Assignment/; these are lab measurements, not measurements of the current production E6 deployment.
 
 | Lighthouse category | Vanilla E4 | React E5 |
 |---|---:|---:|
-| Performance | Not measured | Not measured |
-| Accessibility | Not measured | Not measured |
-| Best Practices | Not measured | Not measured |
-| SEO | Not measured | Not measured |
+| Performance | 96 | 99 |
+| Accessibility | 100 | 100 |
+| Best Practices | 96 | 96 |
+| SEO | 90 | 100 |
+
+Both versions lost Best Practices points because the audit server returned HTTP 404 for the automatically requested /favicon.ico. The vanilla listing also lacks a meta description. The React version scored slightly higher in performance in this particular run despite its larger bundle; one run is not sufficient to conclude that React is always faster. Both scores of 100 for accessibility describe the automated audit, not a guarantee of full accessibility.
+
+Evidence: [GitHub Actions audit](https://github.com/ShahriarSahed/Assignment/actions/runs/47866886138), [Lighthouse JSON reports](https://github.com/ShahriarSahed/Assignment/actions/runs/47866886138/artifacts/16082075431). The public URLs are listed in README.md; the React public URL now serves E6, so using it to measure E5 would be misleading. The e5 tag itself was not changed.
 
 ## What was easier or harder
 
@@ -77,5 +72,6 @@ This is a technical recommendation based on the current feature set. Review it a
 - [x] Existing E1–E4 automated tests pass on the final commit.
 - [x] React TypeScript/Vite production build passes on the final commit.
 - [x] GitHub Pages deployment succeeds on the final commit.
-- [ ] Record the actual Lighthouse scores above.
-- [ ] Complete manual browser checks and create the `e5` tag only on the final submitted commit.
+- [x] Record actual Lighthouse scores for the original E5 snapshot.
+- [x] Original `e5` tag verified and preserved.
+- [ ] Student's personal manual review of the public website.
