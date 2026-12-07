@@ -15,7 +15,7 @@ function endpoint(
     throw new Error('A valid course customer number is required.');
   }
 
-  const url = new URL(path.replace(/^\\/+/, ''), `${API_BASE}/`);
+  const url = new URL(path.replace(/^\/+/, ''), `${API_BASE}/`);
   url.searchParams.set('customer', String(customerId));
 
   for (const [key, value] of Object.entries(params)) {
