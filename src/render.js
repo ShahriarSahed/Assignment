@@ -1,4 +1,4 @@
-import { categoryLabel, displayValue, normaliseCategory } from './format.js';
+import { categoryLabel, displayValue, formatDurationHours, formatIncludes, formatPrice, normaliseCategory } from './format.js';
 
 function firstText(...values) {
     for (const value of values) {
@@ -44,10 +44,21 @@ export function makeServiceCard(item = {}) {
     }
 
     const extraDetails = [];
-    const price = displayValue(item.price);
-    const duration = firstText(item.duration, item.estimated_time, item.time_required);
-    if (price) extraDetails.push(`Price: ${price}`);
-    if (duration) extraDetails.push(`Duration: ${duration}`);
+    const rawPrice = item.price_from ?? item.price;
+    const price = formatPrice(rawPrice);
+    const duration = item.duration_h !== null && item.duration_h !== undefined
+        ? formatDurationHours(item.duration_h)
+        : firstText(item.duration, item.estimated_time, item.time_required);
+    const includes = formatIncludes(item.includes);
+
+    if (price) {
+        extraDetails.push(item.price_from !== null && item.price_from !== undefined
+            ? `Price from: ${price}`
+            : `Price: ${price}`);
+    }
+    if (duration) extraDetails.push(`Estimated time: ${duration}`);
+    if (includes) extraDetails.push(`Includes: ${includes}`);
+
     if (extraDetails.length) {
         const details = document.createElement('p');
         details.className = 'service-card__details';
