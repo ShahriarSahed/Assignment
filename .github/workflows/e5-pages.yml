@@ -37,7 +37,13 @@ jobs:
           done
       - name: Install React app dependencies
         working-directory: app
-        run: npm install
+        run: npm install --no-audit --no-fund
+      - name: Check React Router package and typed code
+        run: |
+          if grep -R -nE 'react-router-dom|(:[[:space:]]*any\b|\bas[[:space:]]+any\b)' app/src; then
+            echo "Use react-router and explicit TypeScript types."
+            exit 1
+          fi
       - name: Type-check and build React listing
         working-directory: app
         run: npm run build
@@ -67,7 +73,7 @@ jobs:
           node-version: 22
       - name: Install React app dependencies
         working-directory: app
-        run: npm install
+        run: npm install --no-audit --no-fund
       - name: Build React listing into listing/
         working-directory: app
         run: npm run build
