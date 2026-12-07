@@ -1,119 +1,67 @@
-import type { CustomerResponse, ItemsPage } from './types';
-import { API_BASE, PAGE_SIZE } from './config';
+import type { CustomerResponse, ItemsPage, ServiceItem } from './types.ts';
+import { API_BASE, PAGE_SIZE } from './config.ts';
 
-type HttpError = Error & {
+export class ApiError extends Error {
   status: number;
-  retryAfter: number;
-};
-
-function endpoint(
-  path: string,
-  customerId: number,
-  params: Record<string, string | number | null> = {}
-): URL {
-  if (!Number.isInteger(customerId) || customerId < 1) {
-    throw new Error('A valid course customer number is required.');
+  retryAfter: number | null;
+  constructor(status: number, retryAfter: number | null) {
+    super(`HTTP ${status}`);
+    this.name = 'ApiError';
+    this.status = status;
+    this.retryAfter = retryAfter;
   }
+}
 
-  const url = new URL(path.replace(/^\/+/, ''), `${API_BASE}/`);
+// Retry-After may contain seconds (including zero) or an HTTP date.
+export function retryAfterSeconds(value: string | null, now = Date.now()): number | null {
+  if (!value?.trim()) return null;
+  if (/^\d+$/.test(value.trim())) {
+    const seconds = Number(value);
+    return Number.isFinite(seconds) ? seconds : null;
+  }
+  const date = Date.parse(value);
+  return Number.isFinite(date) ? Math.max(0, (date - now) / 1000) : null;
+}
+
+function endpoint(path: string, customerId: number, params: Record<string, string | number | null> = {}): URL {
+  if (!Number.isInteger(customerId) || customerId < 1) throw new Error('A valid course customer number is required.');
+  const url = new URL(path, `${API_BASE}/`);
   url.searchParams.set('customer', String(customerId));
-
   for (const [key, value] of Object.entries(params)) {
     if (value !== null) url.searchParams.set(key, String(value));
   }
-
   return url;
-}
-
-function retryAfterSeconds(value: string | null): number {
-  if (!value) return 3;
-
-  const seconds = Number(value);
-  if (Number.isFinite(seconds)) return Math.max(0, seconds);
-
-  const date = Date.parse(value);
-  if (Number.isNaN(date)) return 3;
-  return Math.max(0, (date - Date.now()) / 1000);
 }
 
 async function getJSON<T>(url: URL, signal: AbortSignal): Promise<T> {
   const response = await fetch(url, { signal });
-
-  if (!response.ok) {
-    const error = new Error(`HTTP ${response.status}`) as HttpError;
-    error.status = response.status;
-    error.retryAfter = retryAfterSeconds(response.headers.get('Retry-After'));
-    throw error;
-  }
-
+  if (!response.ok) throw new ApiError(response.status, retryAfterSeconds(response.headers.get('Retry-After')));
   return response.json() as Promise<T>;
 }
 
-function waitForRetry(seconds: number, signal: AbortSignal): Promise<void> {
-  return new Promise((resolve, reject) => {
-    if (signal.aborted) {
-      reject(new DOMException('The request was cancelled.', 'AbortError'));
-      return;
+export function fetchItems(customerId: number, cursor: string | null, signal: AbortSignal): Promise<ItemsPage> {
+  return getJSON<ItemsPage>(endpoint('items', customerId, { limit: PAGE_SIZE, cursor }), signal);
+}
+
+// The workshop has a small list. Cache the complete list so direct links and search
+// can reach every service, not just the first cursor page.
+export async function fetchAllItems(customerId: number, signal: AbortSignal): Promise<ServiceItem[]> {
+  const items: ServiceItem[] = [];
+  const seen = new Set<string>();
+  let cursor: string | null = null;
+  do {
+    const page = await fetchItems(customerId, cursor, signal);
+    if (!Array.isArray(page.items)) throw new Error('Unexpected services list.');
+    items.push(...page.items.filter((item) => item && typeof item === 'object'));
+    cursor = page.next == null || page.next === '' ? null : String(page.next);
+    if (cursor !== null) {
+      if (seen.has(cursor)) throw new Error('Repeated API pagination cursor.');
+      seen.add(cursor);
     }
-
-    let timer: number | undefined;
-    const onAbort = () => {
-      if (timer !== undefined) window.clearTimeout(timer);
-      reject(new DOMException('The request was cancelled.', 'AbortError'));
-    };
-
-    timer = window.setTimeout(() => {
-      signal.removeEventListener('abort', onAbort);
-      resolve();
-    }, seconds * 1000);
-
-    signal.addEventListener('abort', onAbort, { once: true });
-  });
+  } while (cursor !== null);
+  return items;
 }
 
-async function getWithRetry<T>(
-  url: URL,
-  onWait: (seconds: number) => void,
-  signal: AbortSignal
-): Promise<T> {
-  for (let attempt = 1; attempt <= 3; attempt += 1) {
-    try {
-      return await getJSON<T>(url, signal);
-    } catch (caught) {
-      const error = caught as Partial<HttpError>;
-      if (signal.aborted || error.name === 'AbortError') throw caught;
-      if (error.status !== 429 || attempt === 3) throw caught;
-
-      const seconds = error.retryAfter ?? 3;
-      onWait(seconds);
-      await waitForRetry(seconds, signal);
-    }
-  }
-
-  throw new Error('The request could not be completed.');
-}
-
-export function fetchItems(
-  customerId: number,
-  cursor: string | null,
-  onWait: (seconds: number) => void,
-  signal: AbortSignal
-): Promise<ItemsPage> {
-  return getWithRetry<ItemsPage>(
-    endpoint('/items', customerId, { limit: PAGE_SIZE, cursor }),
-    onWait,
-    signal
-  );
-}
-
-export function fetchCustomer(
-  customerId: number,
-  onWait: (seconds: number) => void,
-  signal: AbortSignal
-): Promise<CustomerResponse> {
-  return getWithRetry<CustomerResponse>(
-    endpoint('/customer', customerId),
-    onWait,
-    signal
-  );
+export function fetchCustomer(customerId: number, signal: AbortSignal): Promise<CustomerResponse> {
+  return getJSON<CustomerResponse>(endpoint('customer', customerId), signal);
 }
