@@ -57,8 +57,8 @@ if (firstPage.next !== null && firstPage.next !== undefined) {
 console.log(`Live course API check passed for customer ${CUSTOMER_ID}.`);
 console.log(`Customer: ${customer.company ?? 'name not supplied'} (${customer.type ?? 'type not supplied'}), ${customer.town ?? 'town not supplied'}`);
 console.log(`Customer fields returned: ${Object.keys(customer).join(', ')}`);
-console.log(`Contact fields: ${customer.contact && typeof customer.contact === 'object' ? Object.keys(customer.contact).join(', ') : 'not an object'}`);
-console.log(`Opening-hour entries: ${Array.isArray(customer.hours) ? customer.hours.length : 'not an array'}`);
+console.log(`Contact value: ${typeof customer.contact === 'string' ? customer.contact : JSON.stringify(customer.contact ?? null)}`);
+console.log(`Opening hours: ${JSON.stringify(customer.hours ?? null)}`);
 console.log(`Items: total=${firstPage.total ?? 'not supplied'}, first-page count=${firstPage.items.length}, next-cursor=${firstPage.next == null ? 'none' : 'available'}`);
 console.log(`First-page item names: ${firstPage.items.map((item) => item?.name ?? '(unnamed)').join(' | ')}`);
 if (firstPage.items[0] && typeof firstPage.items[0] === 'object') {
