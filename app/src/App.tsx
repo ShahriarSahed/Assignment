@@ -1,19 +1,19 @@
-import { use, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { use, useMemo, useState } from 'react';
 import { Link, NavLink, Route, Routes, useParams } from 'react-router';
-import { fetchCustomer, fetchItems } from './api';
+import { useServices, useWorkshop } from './queries';
+import { PAGE_SIZE } from './config';
 import {
   categoryName,
   categoryOf,
   customerFields,
   customerName,
-  customerRecord,
   itemName,
   serviceSearchText,
   text
 } from './format';
 import { CustomerContext } from './CustomerContext';
 import ServiceCard from './ServiceCard';
-import type { Category, CustomerRecord, ServiceItem } from './types';
+import type { Category, CustomerRecord } from './types';
 import './app.css';
 
 const FILTERS: Category[] = ['all', 'maintenance', 'repairs', 'tyres', 'vehicles', 'other'];
@@ -34,30 +34,30 @@ function Header() {
   );
 }
 
-type ListingProps = {
-  items: ServiceItem[];
-  total: number;
-  next: string | null;
-  loading: boolean;
-  error: string;
-  loadMore: () => void;
-  retry: () => void;
-  customer: CustomerRecord | null;
-  customerStatus: string;
-  customerError: boolean;
-};
-
-function ListingPage(props: ListingProps) {
+function ListingPage() {
+  const services = useServices();
+  const workshop = useWorkshop();
   const [filter, setFilter] = useState<Category>('all');
   const [search, setSearch] = useState('');
+  const [shown, setShown] = useState(PAGE_SIZE);
+  const items = services.data ?? [];
+  const customer = workshop.data;
+  const customerStatus = workshop.isPending
+    ? pendingMessage(workshop.failureCount, 'Loading workshop details…', workshop.isPaused)
+    : workshop.isError
+      ? 'Workshop details could not be refreshed. Please try again.'
+      : customer && !customerName(customer) && customerFields(customer).length === 0
+        ? 'Workshop contact details and opening hours have not been provided by the API.'
+        : workshop.isFetching ? 'Refreshing workshop details…' : '';
 
   const visible = useMemo(
-    () => props.items.filter((item) =>
+    () => items.filter((item) =>
       (filter === 'all' || categoryOf(item) === filter)
       && serviceSearchText(item).includes(search.trim().toLocaleLowerCase())
     ),
-    [props.items, filter, search]
+    [items, filter, search]
   );
+  const displayed = visible.slice(0, shown);
 
   return (
     <main>
@@ -69,18 +69,19 @@ function ListingPage(props: ListingProps) {
 
       <section className="customer-information" aria-labelledby="customer-information-heading">
         <h2 id="customer-information-heading">Workshop information</h2>
-        <p role="status" aria-live="polite" className={props.customerError ? 'is-error' : ''}>
-          {props.customerStatus}
+        <p role="status" aria-live="polite" className={workshop.isError ? 'is-error' : ''}>
+          {customerStatus}
         </p>
-        {props.customer && (
+        {workshop.isError && <button type="button" onClick={() => void workshop.refetch()} disabled={workshop.isFetching}>Try again</button>}
+        {customer && (
           <>
-            <h3>{customerName(props.customer)}</h3>
+            <h3>{customerName(customer)}</h3>
             <dl className="customer-details-list">
-              {customerFields(props.customer).map(([label, value]) => (
+              {customerFields(customer).map(([label, value]) => (
                 <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
               ))}
             </dl>
-            <Hours customer={props.customer} />
+            <Hours customer={customer} />
           </>
         )}
       </section>
@@ -94,7 +95,7 @@ function ListingPage(props: ListingProps) {
               id="service-search"
               type="search"
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={(event) => { setSearch(event.target.value); setShown(PAGE_SIZE); }}
               placeholder="For example, brakes or tyres"
               autoComplete="off"
             />
@@ -105,7 +106,7 @@ function ListingPage(props: ListingProps) {
                 key={value}
                 type="button"
                 aria-pressed={filter === value}
-                onClick={() => setFilter(value)}
+                onClick={() => { setFilter(value); setShown(PAGE_SIZE); }}
               >
                 {categoryName(value)}
               </button>
@@ -113,33 +114,34 @@ function ListingPage(props: ListingProps) {
           </div>
         </div>
 
-        <p className={props.error ? 'listing-status is-error' : 'listing-status'} role="status" aria-live="polite">
-          {props.loading && props.items.length === 0
-            ? 'Loading services…'
-            : props.error
-              ? props.error
-              : props.items.length === 0
+        <p className={services.isError ? 'listing-status is-error' : 'listing-status'} role={services.isError ? 'alert' : 'status'} aria-live="polite">
+          {services.isPending
+            ? pendingMessage(services.failureCount, 'Loading services…', services.isPaused)
+            : services.isError
+              ? 'The services could not be loaded or refreshed. Please try again.'
+              : items.length === 0
                 ? 'No services are available right now.'
                 : visible.length === 0
                   ? 'No services match your search or selected category. Try another word or filter.'
-                  : `Showing ${visible.length} of ${props.total} services.`}
+                  : `Showing ${displayed.length} of ${visible.length} matching services (${items.length} total).`}
         </p>
+        {services.isFetching && !services.isPending && (
+          <p role="status">{pendingMessage(services.failureCount, 'Refreshing services…', services.isPaused)}</p>
+        )}
+        {services.isPaused && !services.isPending && <p role="status">Waiting for an internet connection…</p>}
 
-        {props.items.length > 0 && (
+        {displayed.length > 0 && (
           <div className="service-list" aria-label="Services from the course API">
-            {visible.map((item, index) => (
+            {displayed.map((item, index) => (
               <ServiceCard key={item.id ?? `${itemName(item)}-${index}`} item={item} />
             ))}
           </div>
         )}
-
-        {props.next && (
-          <button type="button" onClick={props.loadMore} disabled={props.loading}>
-            {props.loading ? 'Loading…' : 'Show more services'}
-          </button>
+        {shown < visible.length && (
+          <button type="button" onClick={() => setShown((count) => count + PAGE_SIZE)}>Show more services</button>
         )}
-        {props.error && props.items.length === 0 && (
-          <button type="button" onClick={props.retry} disabled={props.loading}>Try again</button>
+        {services.isError && (
+          <button type="button" onClick={() => void services.refetch()} disabled={services.isFetching}>Try again</button>
         )}
       </section>
 
@@ -179,28 +181,23 @@ function Hours({ customer }: { customer: CustomerRecord }) {
   ) : null;
 }
 
-type ItemPageProps = {
-  items: ServiceItem[];
-  next: string | null;
-  loading: boolean;
-  error: string;
-  loadMore: () => void;
-};
+function pendingMessage(failureCount: number, initial: string, paused: boolean) {
+  if (paused) return 'Waiting for an internet connection…';
+  return failureCount > 0 ? `Server busy. Trying again (${failureCount}/3)…` : initial;
+}
 
-function ItemPage({ items, next, loading, error, loadMore }: ItemPageProps) {
+function ItemPage() {
   const { id } = useParams();
-  const item = items.find((entry) => String(entry.id) === id);
-
-  // A direct link can point to an item on a later cursor page. Load pages until it is found.
-  useEffect(() => {
-    if (!item && next && !loading && !error) loadMore();
-  }, [item, next, loading, error, loadMore]);
+  const services = useServices();
+  const item = services.data?.find((entry) => String(entry.id) === id);
 
   if (item) {
     return (
       <main>
         <p><Link to="/">← Back to services</Link></p>
         <h1>{itemName(item)}</h1>
+        {services.isFetching && <p role="status">{pendingMessage(services.failureCount, 'Refreshing service details…', services.isPaused)}</p>}
+        {services.isError && <div role="alert">Could not refresh service details. <button type="button" onClick={() => void services.refetch()}>Try again</button></div>}
         <p>
           {text(item.description) || text(item.details) || text(item.summary) ||
             'More information is not available from the course API.'}
@@ -211,19 +208,19 @@ function ItemPage({ items, next, loading, error, loadMore }: ItemPageProps) {
     );
   }
 
-  if (error) {
+  if (services.isError) {
     return (
       <main>
         <h1>Could not load this service yet</h1>
-        <p role="alert">{error}</p>
-        {next && <button type="button" onClick={loadMore} disabled={loading}>Try again</button>}
+        <p role="alert">The services could not be loaded. Please try again.</p>
+        <button type="button" onClick={() => void services.refetch()} disabled={services.isFetching}>Try again</button>
         <p><Link to="/">Back to services</Link></p>
       </main>
     );
   }
 
-  if (loading || next) {
-    return <main><p role="status">Looking up service details…</p></main>;
+  if (services.isPending || services.isFetching || services.isPaused) {
+    return <main><p role="status">{pendingMessage(services.failureCount, 'Looking up service details…', services.isPaused)}</p></main>;
   }
 
   return (
@@ -245,152 +242,13 @@ function NotFound() {
   );
 }
 
-type AppContentProps = { customerId: number };
-
-function AppContent({ customerId }: AppContentProps) {
-  const [items, setItems] = useState<ServiceItem[]>([]);
-  const [total, setTotal] = useState(0);
-  const [next, setNext] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [customer, setCustomer] = useState<CustomerRecord | null>(null);
-  const [customerStatus, setCustomerStatus] = useState('Loading workshop details…');
-  const [customerError, setCustomerError] = useState(false);
-  const listController = useRef<AbortController | null>(null);
-
-  const loadPage = useCallback(async (
-    cursor: string | null,
-    append: boolean,
-    signal: AbortSignal
-  ): Promise<void> => {
-    setLoading(true);
-    setError('');
-
-    try {
-      const page = await fetchItems(
-        customerId,
-        cursor,
-        (seconds) => {
-          if (!signal.aborted) {
-            setError(`The server is busy. Trying again in ${Math.ceil(seconds)} seconds…`);
-          }
-        },
-        signal
-      );
-
-      if (!Array.isArray(page.items)) {
-        throw new Error('The server returned an unexpected services list.');
-      }
-
-      const valid = page.items.filter((entry) => entry && typeof entry === 'object');
-      setItems((current) => append ? [...current, ...valid] : valid);
-
-      const parsedTotal = page.total === null || page.total === undefined
-        ? Number.NaN
-        : Number(page.total);
-      setTotal(Number.isFinite(parsedTotal) && parsedTotal >= 0 ? parsedTotal : valid.length);
-      setNext(page.next === null || page.next === undefined || page.next === ''
-        ? null
-        : String(page.next));
-      setError('');
-    } catch (caught) {
-      if (signal.aborted || (caught instanceof Error && caught.name === 'AbortError')) return;
-      setError(caught instanceof Error
-        ? 'The services could not be loaded. Please try again.'
-        : 'An unexpected error occurred.');
-    } finally {
-      if (!signal.aborted) setLoading(false);
-    }
-  }, [customerId]);
-
-  useEffect(() => {
-    const servicesController = new AbortController();
-    const customerController = new AbortController();
-    listController.current = servicesController;
-
-    void loadPage(null, false, servicesController.signal);
-
-    void fetchCustomer(
-      customerId,
-      (seconds) => {
-        if (!customerController.signal.aborted) {
-          setCustomerStatus(`The server is busy. Trying again in ${Math.ceil(seconds)} seconds…`);
-        }
-      },
-      customerController.signal
-    )
-      .then((response) => {
-        const record = customerRecord(response);
-        setCustomer(record);
-        const hasDetails = Boolean(customerName(record)) || customerFields(record).length > 0;
-        setCustomerStatus(hasDetails
-          ? ''
-          : 'Workshop contact details and opening hours have not been provided by the API.');
-      })
-      .catch((caught: unknown) => {
-        if (customerController.signal.aborted ||
-          (caught instanceof Error && caught.name === 'AbortError')) return;
-        setCustomerError(true);
-        setCustomerStatus('Workshop details could not be loaded. Please try again later.');
-      });
-
-    return () => {
-      servicesController.abort();
-      customerController.abort();
-    };
-  }, [customerId, loadPage]);
-
-  const loadMore = useCallback(() => {
-    if (!next || loading) return;
-
-    listController.current?.abort();
-    const controller = new AbortController();
-    listController.current = controller;
-    void loadPage(next, items.length > 0, controller.signal);
-  }, [next, loading, items.length, loadPage]);
-
-  const retryInitial = useCallback(() => {
-    if (loading) return;
-
-    listController.current?.abort();
-    const controller = new AbortController();
-    listController.current = controller;
-    void loadPage(null, false, controller.signal);
-  }, [loading, loadPage]);
-
+function AppContent() {
   return (
     <>
       <Header />
       <Routes>
-        <Route
-          path="/"
-          element={(
-            <ListingPage
-              items={items}
-              total={total}
-              next={next}
-              loading={loading}
-              error={error}
-              loadMore={loadMore}
-              retry={retryInitial}
-              customer={customer}
-              customerStatus={customerStatus}
-              customerError={customerError}
-            />
-          )}
-        />
-        <Route
-          path="/item/:id"
-          element={(
-            <ItemPage
-              items={items}
-              next={next}
-              loading={loading}
-              error={error}
-              loadMore={loadMore}
-            />
-          )}
-        />
+        <Route path="/" element={<ListingPage />} />
+        <Route path="/item/:id" element={<ItemPage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
       <footer><p>Autokorjaamo Hakola · Kauhava, Finland</p></footer>
@@ -410,5 +268,5 @@ export default function App() {
     );
   }
 
-  return <AppContent customerId={customerId} />;
+  return <AppContent />;
 }

@@ -1,0 +1,33 @@
+# Peer usability test: [anonymous code]
+
+Tested: [date], [device(s)], [browser]
+
+## 1. First look
+[After ten seconds on the home page, look away and write what the business offers and for whom, before exploring.]
+
+## Tasks
+| Task | Result (done / with trouble / not done) | Time | What happened | Exact words said |
+| --- | --- | --- | --- | --- |
+| 2 Practical: find where, when and how to visit or get in touch | | | | |
+| 3 Choose: find one thing to pick, cost or availability | | | | |
+| 4 Ask: send the customer request using the form; make one honest mistake | | | | |
+| 5 On a phone: repeat task 2 (phone or 375 px device mode) | | | | |
+
+## Findings (most severe first)
+### 1. [Problem] (severity [1–4], heuristic [number])
+[What happened, where, task, evidence and actual words if available.]
+Suggestion: [possible fix]
+
+### 2. [Problem] (severity [1–4], heuristic [number])
+[Evidence]
+Suggestion: [possible fix]
+
+### 3. [Problem] (severity [1–4], heuristic [number])
+[Evidence]
+Suggestion: [possible fix]
+
+## What went well
+[Specific successes]
+
+## Other things I noticed
+[Optional observations]

@@ -81,3 +81,9 @@ The original vanilla E4 listing remains at:
 Before treating E5 as fully verified, open the deployed URLs in a browser and confirm the loading, data, empty and error states; search and each category; all pages of pagination; an item detail route including reload; an unknown route; navigation back to Home/About/Contact; and no console or network errors. Run Lighthouse on both the vanilla and React listings under the same conditions and record the actual scores and JavaScript sizes in `react.md`. Do not invent Lighthouse numbers.
 
 After the final build and manual checks, create the `e5` tag on the exact commit being submitted. The existing `e4` tag must remain unchanged.
+
+## E6 – TanStack Query
+
+The E5 tag preserves the earlier version. E6 uses TanStack Query v5 to own server state for the items and customer queries. The list and detail pages share `['items', customer]`; the customer query uses `['customer', customer]`. The cache is fresh for 60 seconds. All cursor pages are fetched for this small workshop; the Show more button reveals six more matching services locally, and search covers every item. Search/filter/display count remain UI state. Query cancellation uses the supplied AbortSignal. Only 429 and 5xx errors are retried up to three more times; Retry-After seconds or HTTP dates are respected, otherwise exponential backoff is used. A retry status and Try again button are shown. Devtools are development-only.
+
+Run `npm test` at the root and `npm install`, `npm run check:e6`, `npm run build` in app/. See [E6 verification](e6.md) and [peer report instructions](peer/README.md). Do not tag e6 before real peer reports and checks are complete.

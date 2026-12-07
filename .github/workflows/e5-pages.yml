@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - assignment-5-work
+      - assignment-6-work
   pull_request:
     branches:
       - main
@@ -44,6 +45,9 @@ jobs:
             echo "Use react-router and explicit TypeScript types."
             exit 1
           fi
+      - name: Run E6 cache, pagination and retry checks
+        working-directory: app
+        run: npm run check:e6
       - name: Type-check and build React listing
         working-directory: app
         run: npm run build
