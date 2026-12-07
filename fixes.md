@@ -38,4 +38,4 @@ The assigned customer number was not present in the repository or uploaded start
 
 ### 6. Tests performed
 
-Node.js 22.16.0 was used. `npm test` passed all 11 assertions. Syntax checks passed for `script.js`, `src/api.js` and `src/render.js`. Real API and manual browser checks still require the correct customer number.
+Node.js 22.16.0 was used. `npm test` passed all 11 test cases. Syntax checks passed for `script.js`, `src/api.js` and `src/render.js`. Real API and manual browser checks still require the correct customer number.
