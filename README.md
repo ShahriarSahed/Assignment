@@ -71,3 +71,15 @@ The service request is checked in the browser only. GitHub Pages does not proces
 The form draft is stored in local storage in the current browser on the current device. It is not sent to the workshop. Do not save personal details on a shared device; use “Clear saved draft” when finished.
 
 The customer brief does not contain the business's phone number, email address, street address, opening hours, logo, photos or prices. Do not invent these details; ask the customer for them.
+
+
+## E5 – React services listing
+
+- The React + TypeScript + Vite application is in `app/`.
+- The production build is written to `listing/`, beside the existing plain HTML pages.
+- The Home, About and Contact pages remain plain HTML. Their Services navigation links now open `listing/`.
+- The React listing uses the same course API and customer number 4 as E4, with typed API records, reusable service cards, search, category filters, pagination, loading/error/empty/data states and a `HashRouter` service detail route.
+- Build locally with `cd app && npm install && npm run build`. The output is `listing/`.
+- `.github/workflows/e5-pages.yml` runs the existing E1–E4 tests, checks the React TypeScript build and deploys the complete site to GitHub Pages when changes reach `main`.
+- See [react.md](react.md) for the vanilla JavaScript vs React comparison and the measurements still to record.
+- E5 submission: after the deployment and manual checks pass, create the `e5` tag on the verified commit. Do not tag an untested build.

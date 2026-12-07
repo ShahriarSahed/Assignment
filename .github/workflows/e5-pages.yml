@@ -1,0 +1,82 @@
+name: E5 React build and Pages deployment
+
+on:
+  push:
+    branches:
+      - main
+      - assignment-5-work
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run existing E1–E4 tests
+        run: npm test
+      - name: Check existing JavaScript syntax
+        run: |
+          set -e
+          for file in script.js src/*.js tests/*.js; do
+            node --check "$file"
+          done
+      - name: Install React app dependencies
+        working-directory: app
+        run: npm install
+      - name: Type-check and build React listing
+        working-directory: app
+        run: npm run build
+      - name: Ensure runtime code has no simulation parameters
+        run: |
+          if grep -En 'simulate=|mode=' script.js src/*.js app/src/*.ts app/src/*.tsx; then
+            echo "Remove simulation parameters from runtime code."
+            exit 1
+          fi
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install React app dependencies
+        working-directory: app
+        run: npm install
+      - name: Build React listing into listing/
+        working-directory: app
+        run: npm run build
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Upload complete website
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
