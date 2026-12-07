@@ -20,6 +20,8 @@ describe('normaliseCategory', () => {
     it('maps tyre and brake items to existing E3 filter groups', () => {
         assert.equal(normaliseCategory({ name: 'Tyre change' }), 'tyres');
         assert.equal(normaliseCategory({ category: 'brakes' }), 'repairs');
+        assert.equal(normaliseCategory({ name: 'Vehicle servicing' }), 'maintenance');
+        assert.equal(normaliseCategory({ name: 'Farm vehicle repair' }), 'vehicles');
     });
 
     it('handles missing categories without displaying null or undefined', () => {
