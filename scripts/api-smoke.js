@@ -4,7 +4,7 @@ const CUSTOMER_ID = 4;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function getJSONWith429Retry(path) {
-    const url = new URL(String(path).replace(/^\\/+/, ''), API_BASE + '/');
+        const url = new URL(String(path).replace(/^\/+/, ''), API_BASE + '/');
     url.searchParams.set('customer', String(CUSTOMER_ID));
 
     for (let attempt = 1; attempt <= 3; attempt += 1) {
