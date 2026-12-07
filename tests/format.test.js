@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { normaliseCategory, serviceStatusText, displayValue } from '../src/format.js';
+import { normaliseCategory, serviceStatusText, displayValue, formatPrice, formatDurationHours, formatIncludes } from '../src/format.js';
 
 describe('serviceStatusText', () => {
     it('reports an empty API list clearly', () => {
@@ -30,5 +30,21 @@ describe('normaliseCategory', () => {
         assert.equal(normaliseCategory({ name: 'Specialist work' }), 'other');
         assert.equal(displayValue(null), '');
         assert.equal(displayValue(undefined), '');
+    });
+});
+
+
+describe('API item formatting', () => {
+    it('formats the course API starting prices, including a free price', () => {
+        assert.equal(formatPrice(165), '€165.00');
+        assert.equal(formatPrice(0), '€0.00');
+        assert.equal(formatPrice(null), '');
+    });
+
+    it('formats hours and included work without missing-value text', () => {
+        assert.equal(formatDurationHours(1.5), '1.5 h');
+        assert.equal(formatDurationHours(null), '');
+        assert.equal(formatIncludes(['safety check', 'parts', null]), 'safety check, parts');
+        assert.equal(formatIncludes(null), '');
     });
 });
