@@ -30,7 +30,7 @@ The API helpers check `response.ok`, attach HTTP status and `Retry-After` metada
 
 ### 4. Modules and tests
 
-The pages load `script.js` as an ES module. API, configuration, formatting and rendering code live in separate modules. There is no bundler requirement for GitHub Pages. Node's built-in test runner checks URL construction, retry behaviour, status text and category mapping.
+The pages load `script.js` as an ES module. API, configuration, formatting and rendering code live in separate modules. There is no bundler requirement for GitHub Pages. Automated tests are written for URL construction, retry behaviour, status text and category mapping; they still need to be executed.
 
 ### 5. Configuration still required
 
@@ -38,4 +38,4 @@ The assigned customer number was not present in the repository or uploaded start
 
 ### 6. Tests performed
 
-Node.js 22.16.0 was used. `npm test` passed all 11 test cases. Syntax checks passed for `script.js`, `src/api.js` and `src/render.js`. Real API and manual browser checks still require the correct customer number.
+Automated tests are included in `tests/`, but they have not yet been executed in a Node.js environment. Run `npm test` after configuring the customer number. Real API and manual browser checks also remain to be completed.
