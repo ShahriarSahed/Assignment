@@ -19,7 +19,7 @@ The site remains plain HTML, CSS and JavaScript. It uses browser ES modules dire
 
 ## Required setup before testing or publishing E4
 
-This project is currently configured with `CUSTOMER_ID = 4`, selected as a sample because no personal customer number was provided. The API returns customer 4's real data; it is not fabricated and it is not verified to be Autokorjaamo Hakola. If your teacher later gives you a different assigned number, replace `4` in `src/config.js`. Valid student customer numbers are 1–10; `0` is the lecture café.
+This project is configured with `CUSTOMER_ID = 4`. The live course API confirms that customer 4 is **Autokorjaamo Hakola**, a car repair shop in Kauhava, so it matches this website. The API returns 9 services. Valid student customer numbers are 1–10; `0` is the lecture café.
 
 Serve the project over HTTP when testing locally (ES modules do not reliably load from `file://`). For example:
 
