@@ -22,15 +22,15 @@ The React app uses typed service/customer data, reusable service cards, controll
 
 The vanilla version loads `script.js` and its four imported modules: `src/api.js`, `src/config.js`, `src/format.js` and `src/render.js`. Their repository file sizes are 14,487 + 2,501 + 252 + 3,462 + 5,777 = **26,479 bytes (26.48 kB)** of uncompressed JavaScript source in total. This is source-file size, not a minified or gzip build.
 
-The React production bundle is measured by the Vite build in GitHub Actions. Record the current successful build figures below after the final commit; the log prints the JavaScript and CSS file size and gzip size.
+The final E5 GitHub Actions build (7 December 2026) completed TypeScript checking and built successfully with Vite 8.4.1. It transformed 99 modules and emitted a 269.64 kB JavaScript bundle (85.71 kB gzip) and 10.99 kB CSS bundle (3.01 kB gzip).
 
 | Measurement | Vanilla E4 listing | React E5 listing |
 |---|---:|---:|
-| JavaScript bytes | 26.48 kB source across 5 modules (uncompressed) | Record from final Vite build log |
-| CSS bytes | Shared `style.css` (includes the rest of the site) | Record from final Vite build log |
-| Build/type-check | Plain JavaScript; root unit tests and syntax checks | `tsc -b && vite build` |
+| JavaScript bytes | 26.48 kB source across 5 modules (uncompressed) | 269.64 kB bundle (85.71 kB gzip) |
+| CSS bytes | Shared `style.css` (includes the rest of the site) | 10.99 kB bundle (3.01 kB gzip) |
+| Build/type-check | Plain JavaScript; root unit tests and syntax checks | TypeScript check + Vite build: passed |
 
-These JavaScript numbers are not a perfectly like-for-like comparison: the vanilla side is the unbundled source files, whereas Vite produces an optimized React bundle. The gzip columns in the build log help show the transfer size of the React output.
+These JavaScript numbers are not a perfectly like-for-like comparison: the vanilla side is the unbundled source files, whereas Vite produces an optimized React bundle. The gzip columns show the transfer size of the React output.
 
 ## Lighthouse comparison
 
@@ -74,7 +74,8 @@ This is a technical recommendation based on the current feature set. Review it a
 - [ ] An unknown route shows the 404 view.
 - [ ] Home, About and Contact links work from the React listing.
 - [ ] Browser Console and Network panels show no app errors or missing build assets.
-- [ ] Existing E1–E4 automated and manual regression checks pass.
-- [ ] Record the final Vite JS/CSS size and actual Lighthouse scores above.
-- [ ] Confirm the GitHub Pages deployment is successful.
-- [ ] Create the `e5` tag only on the final verified commit.
+- [x] Existing E1–E4 automated tests pass on the final commit.
+- [x] React TypeScript/Vite production build passes on the final commit.
+- [x] GitHub Pages deployment succeeds on the final commit.
+- [ ] Record the actual Lighthouse scores above.
+- [ ] Complete manual browser checks and create the `e5` tag only on the final submitted commit.
