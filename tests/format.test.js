@@ -21,7 +21,9 @@ describe('normaliseCategory', () => {
         assert.equal(normaliseCategory({ name: 'Tyre change' }), 'tyres');
         assert.equal(normaliseCategory({ category: 'brakes' }), 'repairs');
         assert.equal(normaliseCategory({ name: 'Vehicle servicing' }), 'maintenance');
-        assert.equal(normaliseCategory({ name: 'Farm vehicle repair' }), 'vehicles');
+        assert.equal(normaliseCategory({ name: 'Farm vehicles' }), 'vehicles');
+        assert.equal(normaliseCategory({ name: 'Farm vehicle repair' }), 'repairs');
+        assert.equal(normaliseCategory({ category: 'Vehicles', name: 'Brake repair' }), 'vehicles');
     });
 
     it('handles missing categories without displaying null or undefined', () => {
