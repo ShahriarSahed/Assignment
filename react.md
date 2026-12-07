@@ -19,7 +19,7 @@ The React version uses typed service and customer data, reusable service-card co
 
 ## Measurements
 
-The source-line counts below were counted from the committed implementation files (including blank lines). The vanilla count includes the listing portion of `script.js` (192 lines) plus `src/api.js` (80), `src/format.js` (98) and `src/render.js` (158), for 528 lines total. The React count includes `app/src/App.tsx` (200), `ServiceCard.tsx` (48), `api.ts` (49), `format.ts` (97) and `types.ts` (57), for 451 lines total. These counts exclude the shared stylesheet and the React-specific stylesheet. Record the production bundle sizes after the CI build; do not estimate them:
+The source-line counts below were counted from the committed implementation files (including blank lines). The vanilla count includes the listing portion of `script.js` (192 lines) plus `src/api.js` (80), `src/format.js` (98) and `src/render.js` (158), for 528 lines total. The React count includes `app/src/App.tsx` (200), `ServiceCard.tsx` (48), `api.ts` (49), `format.ts` (97) and `types.ts` (57), for 435 lines total. These counts exclude the shared stylesheet and the React-specific stylesheet. Record the production bundle sizes after the CI build; do not estimate them:
 
 - Vanilla listing implementation: count lines in `script.js`, `src/api.js`, `src/format.js` and `src/render.js` that are used by the listing.
 - React implementation: count lines in `app/src/`.
@@ -29,7 +29,7 @@ The source-line counts below were counted from the committed implementation file
 
 | Measurement | Vanilla | React |
 |---|---:|---:|
-| Source lines (implementation files, blank lines included) | 528 | 451 |
+| Source lines (implementation files, blank lines included) | 528 | 435 |
 | Production JS bundle | Browser loads separate JS modules | Record from `listing/assets/` after a successful build |
 | Type-check/build | JavaScript syntax and tests | TypeScript check + Vite build |
 
