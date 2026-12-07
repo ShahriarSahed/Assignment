@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { categoryName, categoryOf, formatIncludes, formatPrice, itemName, text } from './format';
 import type { ServiceItem } from './types';
 
@@ -11,7 +11,9 @@ function safeImage(item: ServiceItem): string {
     : source && typeof source === 'object'
       ? source.url ?? source.src ?? source.href ?? ''
       : '';
+
   if (!raw) return '';
+
   try {
     const url = new URL(raw, window.location.href);
     return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : '';
@@ -24,7 +26,9 @@ export default function ServiceCard({ item }: ServiceCardProps) {
   const category = categoryOf(item);
   const title = itemName(item);
   const price = formatPrice(item.price_from ?? item.price);
-  const duration = text(item.duration_h) ? `${text(item.duration_h)} h` : text(item.duration) || text(item.estimated_time) || text(item.time_required);
+  const duration = text(item.duration_h)
+    ? `${text(item.duration_h)} h`
+    : text(item.duration) || text(item.estimated_time) || text(item.time_required);
   const includes = formatIncludes(item.includes);
   const description = text(item.description) || text(item.details) || text(item.summary) || text(item.content);
   const image = safeImage(item);
@@ -32,12 +36,25 @@ export default function ServiceCard({ item }: ServiceCardProps) {
 
   return (
     <article className="service-card" data-category={category}>
-      {image && <img className="service-card__image" src={image} alt="" loading="lazy" onError={(event) => event.currentTarget.remove()} />}
+      {image && (
+        <img
+          className="service-card__image"
+          src={image}
+          alt=""
+          loading="lazy"
+          onError={(event) => event.currentTarget.remove()}
+        />
+      )}
       <h3>{id ? <Link to={`/item/${encodeURIComponent(id)}`}>{title}</Link> : title}</h3>
       {description && <p>{description}</p>}
       {(price || duration || includes) && (
         <p className="service-card__details">
-          {price && <span>{item.price_from !== null && item.price_from !== undefined ? 'Price from: ' : 'Price: '}{price}</span>}
+          {price && (
+            <span>
+              {item.price_from !== null && item.price_from !== undefined ? 'Price from: ' : 'Price: '}
+              {price}
+            </span>
+          )}
           {duration && <span>{price ? ' · ' : ''}Estimated time: {duration}</span>}
           {includes && <span>{price || duration ? ' · ' : ''}Includes: {includes}</span>}
         </p>
