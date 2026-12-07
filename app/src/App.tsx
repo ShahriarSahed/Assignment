@@ -98,22 +98,6 @@ function ListingPage(props: ListingProps) {
   );
 }
 
-function categoryNameFromItem(item: ServiceItem): string {
-  const raw = item.category;
-  const label = typeof raw === 'string' ? raw : raw?.name ?? raw?.title ?? raw?.label ?? '';
-  const value = (text(label) || text(item.category_name) || text(item.type) || '').toLocaleLowerCase();
-  if (/tyre|tire/.test(value)) return 'tyres';
-  if (/brake|repair|fix|fault/.test(value)) return 'repairs';
-  if (/maintenance|service|servicing|inspection/.test(value)) return 'maintenance';
-  if (/\\bvan\\b|\\bfarm\\b|\\btractor\\b|\\bvehicles?\\b/.test(value)) return 'vehicles';
-  const name = [item.name, item.title, item.service_name, item.label].map(text).join(' ').toLocaleLowerCase();
-  if (/tyre|tire/.test(name)) return 'tyres';
-  if (/brake|repair|fix|fault/.test(name)) return 'repairs';
-  if (/maintenance|service|servicing|inspection/.test(name)) return 'maintenance';
-  if (/\\bvan\\b|\\bfarm\\b|\\btractor\\b|\\bvehicles?\\b/.test(name)) return 'vehicles';
-  return 'other';
-}
-
 function Hours({ customer }: { customer: CustomerRecord }) {
   const raw = customer.hours ?? customer.opening_hours ?? customer.openingHours;
   const entries = Array.isArray(raw)
