@@ -34,7 +34,7 @@ The pages load `script.js` as an ES module. API, configuration, formatting and r
 
 ### 5. Configuration still required
 
-The assigned customer number was not present in the repository or uploaded starter files. `src/config.js` leaves `CUSTOMER_ID` unset intentionally, preventing requests from accidentally loading another customer's data. Set it to the number on your own assignment brief before running the live API checks or publishing the E4 version.
+No personal customer number was supplied. At the user's request, `src/config.js` now uses customer `4` as a selected sample. This fetches customer 4's real API data; it does not fabricate the record or establish that customer 4 is Autokorjaamo Hakola. Replace `4` if the instructor later confirms a different assignment number.
 
 ### 6. Tests performed
 
