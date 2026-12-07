@@ -12,7 +12,7 @@ function categoryFromText(value) {
     if (/tyre|tire/.test(text)) return 'tyres';
     if (/brake|repair|fix|fault/.test(text)) return 'repairs';
     if (/maintenance|service|servicing|inspection/.test(text)) return 'maintenance';
-    if (/\\bvan\\b|\\bfarm\\b|\\btractor\\b|\\bvehicles?\\b/.test(text)) return 'vehicles';
+    if (/\bvan\b|\bfarm\b|\btractor\b|\bvehicles?\b/.test(text)) return 'vehicles';
     return null;
 }
 
@@ -54,7 +54,7 @@ export function serviceStatusText({ shown, total }) {
     if (shown === 0) {
         return 'No services match your search or selected category. Try another word or filter.';
     }
-    return `Showing ${shown} of ${total} services.`;
+    return 'Showing ' + shown + ' of ' + total + ' services.';
 }
 
 export function displayValue(value) {
