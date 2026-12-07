@@ -96,3 +96,31 @@ export function serviceSearchText(item: ServiceItem): string {
     typeof item.category === 'string' ? item.category : item.category?.name, item.type,
     item.price_from, item.duration_h, includes].map(text).join(' ').toLocaleLowerCase();
 }
+
+/** Convert the course API's opening-hour rows to human-readable text. */
+export function formatOpeningHours(customer: CustomerRecord): string[] {
+  const raw = customer.hours ?? customer.opening_hours ?? customer.openingHours;
+  if (typeof raw === 'string') return text(raw) ? [text(raw)] : [];
+  if (Array.isArray(raw)) {
+    return raw.flatMap((entry: unknown) => {
+      if (typeof entry === 'string') return text(entry) ? [text(entry)] : [];
+      if (!entry || typeof entry !== 'object') return [];
+      const row = entry as Record<string, unknown>;
+      const days = text(row.days) || text(row.day);
+      const open = text(row.open);
+      const close = text(row.close);
+      const note = text(row.note);
+      const interval = open && close ? `${open}–${close}` : '';
+      const details = [interval, note].filter(Boolean).join(' · ');
+      const line = details ? [days, details].filter(Boolean).join(': ') : text(row.text) || text(row.name);
+      return line ? [line] : [];
+    });
+  }
+  if (raw && typeof raw === 'object') {
+    return Object.entries(raw as Record<string, unknown>).flatMap(([day, value]) => {
+      const hours = text(value);
+      return hours ? [`${day}: ${hours}`] : [];
+    });
+  }
+  return [];
+}

@@ -55,3 +55,7 @@
 - Replaced hand-written fetch effects and server-data state with TanStack Query v5 object syntax, a shared client, customer-specific query keys, 60-second staleTime and development-only Devtools. No old react-query imports, positional useQuery, cacheTime, or query callbacks. Kept fetch and AbortSignal; ApiError carries HTTP status and Retry-After. Retry is delegated to the library, not nested in the API function.
 - Chose complete cursor traversal for the small workshop, preserving Show more and ensuring detail links/search can find later-page items. Added automated mock API/cache/retry checks and integrated them with the existing E5 workflow. See e6.md for manual checks; no browser results or peer findings have been invented.
 - Peer reports must be based on the student's actual Moodle-assigned sites, not the example in the lecture. The provided template is not a completed report.
+
+### E6 follow-up
+
+- ChatGPT reran the GitHub workflows and performed a separate Chromium audit with controlled API data (12 passed). The API smoke test confirmed nine real services. The audit exposed a mismatch in the opening-hours schema, corrected in `formatOpeningHours` with new automated tests. Also exposed service details already present in the API (price, duration, included work) rather than suggesting no information is available when only a description is missing. No peer observations have been fabricated.

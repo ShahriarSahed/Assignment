@@ -7,6 +7,9 @@ import {
   categoryOf,
   customerFields,
   customerName,
+  formatIncludes,
+  formatOpeningHours,
+  formatPrice,
   itemName,
   serviceSearchText,
   text
@@ -46,7 +49,7 @@ function ListingPage() {
     ? pendingMessage(workshop.failureCount, 'Loading workshop details…', workshop.isPaused)
     : workshop.isError
       ? 'Workshop details could not be refreshed. Please try again.'
-      : customer && !customerName(customer) && customerFields(customer).length === 0
+      : customer && !customerName(customer) && customerFields(customer).length === 0 && formatOpeningHours(customer).length === 0
         ? 'Workshop contact details and opening hours have not been provided by the API.'
         : workshop.isFetching ? 'Refreshing workshop details…' : '';
 
@@ -158,20 +161,7 @@ function ListingPage() {
 }
 
 function Hours({ customer }: { customer: CustomerRecord }) {
-  const raw = customer.hours ?? customer.opening_hours ?? customer.openingHours;
-  const entries = Array.isArray(raw)
-    ? raw.map((entry) =>
-      typeof entry === 'string'
-        ? entry
-        : entry && typeof entry === 'object'
-          ? text((entry as Record<string, unknown>).text) || text((entry as Record<string, unknown>).name)
-          : ''
-    ).filter(Boolean)
-    : raw && typeof raw === 'object'
-      ? Object.entries(raw as Record<string, unknown>)
-        .map(([day, value]) => `${day}: ${text(value)}`)
-        .filter((entry) => !entry.endsWith(': '))
-      : [];
+  const entries = formatOpeningHours(customer);
 
   return entries.length > 0 ? (
     <div className="opening-hours">
@@ -192,16 +182,25 @@ function ItemPage() {
   const item = services.data?.find((entry) => String(entry.id) === id);
 
   if (item) {
+    const description = text(item.description) || text(item.details) || text(item.summary) || text(item.content);
+    const price = formatPrice(item.price_from ?? item.price);
+    const duration = text(item.duration_h) ? `${text(item.duration_h)} h` : text(item.duration) || text(item.estimated_time) || text(item.time_required);
+    const includes = formatIncludes(item.includes);
     return (
       <main>
         <p><Link to="/">← Back to services</Link></p>
         <h1>{itemName(item)}</h1>
         {services.isFetching && <p role="status">{pendingMessage(services.failureCount, 'Refreshing service details…', services.isPaused)}</p>}
         {services.isError && <div role="alert">Could not refresh service details. <button type="button" onClick={() => void services.refetch()}>Try again</button></div>}
-        <p>
-          {text(item.description) || text(item.details) || text(item.summary) ||
-            'More information is not available from the course API.'}
-        </p>
+        {description && <p>{description}</p>}
+        {(price || duration || includes) && (
+          <dl className="customer-details-list">
+            {price && <div><dt>{item.price_from != null ? 'Price from' : 'Price'}</dt><dd>{price}</dd></div>}
+            {duration && <div><dt>Estimated time</dt><dd>{duration}</dd></div>}
+            {includes && <div><dt>Includes</dt><dd>{includes}</dd></div>}
+          </dl>
+        )}
+        {!description && !price && !duration && !includes && <p>More information is not available from the course API.</p>}
         <p><strong>Category:</strong> {categoryName(categoryOf(item))}</p>
         <p><a href="../contact.html">Request this service</a></p>
       </main>

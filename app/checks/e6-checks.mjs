@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { ApiError, fetchAllItems, fetchCustomer, retryAfterSeconds } from '../src/api.ts';
 import { retryDelay, shouldRetry, STALE_TIME } from '../src/queryPolicy.ts';
 import { createQueryClient } from '../src/queryClient.ts';
+import { formatOpeningHours } from '../src/format.ts';
 
 test('Retry-After seconds, zero, dates and fallback', () => {
   assert.equal(retryAfterSeconds('3'), 3);
@@ -72,4 +73,27 @@ test('QueryClient retries 429 three times then gives up, honors successful retry
     assert.equal((await client.fetchQuery(options)).company,'Hakola');
     assert.equal(calls,2);
   } finally { client.clear(); }
+});
+
+
+test('format actual course API hours including appointment-only days', () => {
+  const hours = [
+    {days:'Mon–Fri', open:'07:30', close:'16:30'},
+    {days:'Sat', open:null, close:null, note:'by appointment'},
+    {days:'Sun', open:null, close:null, note:'Closed'},
+    {days:'Unknown', open:null, close:null},
+    null
+  ];
+  assert.deepEqual(formatOpeningHours({hours}), [
+    'Mon–Fri: 07:30–16:30',
+    'Sat: by appointment',
+    'Sun: Closed'
+  ]);
+});
+
+test('opening hours supports text, day maps and missing values', () => {
+  assert.deepEqual(formatOpeningHours({hours:'By appointment'}), ['By appointment']);
+  assert.deepEqual(formatOpeningHours({opening_hours:{Monday:'08:00–16:00',Tuesday:null}}), ['Monday: 08:00–16:00']);
+  assert.deepEqual(formatOpeningHours({openingHours:[{text:'Call first'},'Sat: closed']}), ['Call first','Sat: closed']);
+  assert.deepEqual(formatOpeningHours({}), []);
 });
