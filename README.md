@@ -89,3 +89,9 @@ The E5 tag preserves the earlier version. E6 uses TanStack Query v5 to own serve
 Run `npm test` at the root and `npm install`, `npm run check:e6`, `npm run build` in app/. See [E6 verification](e6.md) and [peer report instructions](peer/README.md). Do not tag e6 before real peer reports and checks are complete.
 
 Follow-up verification: 21 unit tests, 12 automated Chromium scenarios, TypeScript/Vite build, live API smoke test and GitHub Pages deployment passed for the corrected E6 implementation. Structured opening hours and detail information are now rendered from the API. See [e6.md](e6.md) for evidence and outstanding personal review/peer reports.
+
+## Live task – homepage campaign
+
+The homepage alone loads `src/promo.js`, which uses the existing course API configuration for customer 4. It displays the returned title if present and exact message, reveals the campaign code with a button, and remembers the reveal per campaign ID and customer in localStorage. API failures leave the campaign hidden and the other homepage functionality intact. The listing pages are unchanged.
+
+Tests: `npm test` (18 root tests); existing E6 build and seven tests; the [live browser workflow](https://github.com/ShahriarSahed/Assignment/actions/runs/48022275753) (10 passed, including real normal/new/500 API responses and browser interactions). The browser workflow installs its tools only on the GitHub runner. The live-task submission uses tag `live`; the final-project tag and E6 peer reports are separate requirements. See ai-log.md for details.

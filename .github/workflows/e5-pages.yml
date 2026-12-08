@@ -65,6 +65,7 @@ jobs:
     permissions:
       pages: write
       id-token: write
+      actions: read
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -98,6 +99,24 @@ jobs:
         with:
           name: github-pages-${{ github.run_attempt }}
           path: _site
+      - name: Wait for uploaded Pages artifact to become visible
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_NAME: github-pages-${{ github.run_attempt }}
+        shell: bash
+        run: |
+          set -e
+          for attempt in {1..15}; do
+            count=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts" \
+              --jq ".artifacts | map(select(.name == \"${ARTIFACT_NAME}\" and .expired == false)) | length") || count=0
+            if [ "$count" = "1" ]; then
+              echo "Pages artifact is visible: $ARTIFACT_NAME"
+              exit 0
+            fi
+            sleep 4
+          done
+          echo "Pages artifact is still unavailable"
+          exit 1
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
