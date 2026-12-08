@@ -1,0 +1,33 @@
+name: Live campaign browser checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - style.css
+      - src/promo.js
+      - src/api.js
+      - src/config.js
+      - scripts/live-browser.mjs
+      - .github/workflows/live-checks.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser testing tools on CI
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Verify live task in Chromium and against course API
+        run: node scripts/live-browser.mjs
