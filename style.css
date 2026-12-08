@@ -753,3 +753,9 @@ header nav {
     cursor: wait;
     opacity: 0.7;
 }
+
+/* Live task: homepage campaign only. */
+#promo[hidden] { display: none; }
+#promo:not([hidden]) { border-inline-start: 0.3rem solid var(--brand); }
+#promo .promo-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+#promo .promo-code { font-weight: 750; overflow-wrap: anywhere; }
